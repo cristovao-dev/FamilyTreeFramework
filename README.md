@@ -254,4 +254,6 @@ npm run build:pages # dist/site/, para o modo aberto
 
 ## Licença
 
-[MIT](LICENSE).
+[Sustainable Use License](LICENSE) (fair-code): podes usar, alterar e partilhar o código
+de graça, para uso pessoal, não comercial ou interno; não podes vendê-lo nem
+oferecê-lo como serviço pago.
