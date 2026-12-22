@@ -58,7 +58,7 @@ Por ordem de preferência. O `docs/plano-pesquisa.md` tem a estratégia por fase
 
 ### Registos (a base de tudo)
 
-- **FamilySearch** (grátis, com conta): índices e imagens dos registos paroquiais e
+- **FamilySearch** (<https://www.familysearch.org/>, grátis, com conta): índices e imagens dos registos paroquiais e
   civis portugueses. Link `https://www.familysearch.org/ark:/61903/1:1:…` para o
   índice e `…/3:1:…` para a imagem.
   - Nos índices do registo civil, o assento do neto costuma ter os avós: é a forma
@@ -74,7 +74,7 @@ Por ordem de preferência. O `docs/plano-pesquisa.md` tem a estratégia por fase
     muitas vezes a árvore de parentesco desenhada: são ótimos para subir gerações.
   - A árvore partilhada (`/tree/person/details/ID`) pode já ter gerações acima:
     usa-a só como pista e confirma nos registos.
-- **Digitarq** (`digitarq.arquivos.pt`, grátis): livros paroquiais e civis dos
+- **Digitarq** (<https://digitarq.arquivos.pt/>, grátis): livros paroquiais e civis dos
   arquivos distritais, digitalizados.
   - Várias paróquias têm uma série "Índice de Baptismos": cada ano tem os nomes por
     ordem alfabética, com os pais e o número do assento. É a forma mais rápida de
@@ -82,7 +82,7 @@ Por ordem de preferência. O `docs/plano-pesquisa.md` tem a estratégia por fase
   - No visualizador, escolhe "Imagem" no filtro; se o número da página não mudar a
     imagem, carrega na seta seguinte.
   - Os batismos têm muitas vezes à margem o casamento e o óbito (averbamentos).
-- **Arquivo da Universidade de Coimbra**: é o arquivo distrital de Coimbra, com
+- **Arquivo da Universidade de Coimbra** (<https://pesquisa.auc.uc.pt/>): é o arquivo distrital de Coimbra, com
   catálogo próprio.
 - **Civil Online** (`civilonline.mj.pt`, pago): certidões pedidas online. Nascimentos
   com menos de 100 anos só os pode pedir a família direta.
