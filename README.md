@@ -1,1 +1,251 @@
 # FamilyTreeFramework
+
+Uma árvore genealógica interativa, numa só página, para fazeres **fork** e
+preencheres com a tua família — à mão ou com a ajuda de um agente de IA (Claude
+Code, Codex, Copilot…), que pesquisa nos arquivos, lê registos antigos e vai
+acrescentando pessoas com as fontes.
+
+<!--VIDEO-->
+
+O repositório vem com uma **árvore de exemplo** (a família fictícia da Ana e do
+Rui). Todas as pessoas, datas e notas do exemplo são inventadas.
+
+## O que faz
+
+- **Árvore** dos dois lados da família, dos antepassados mais antigos aos filhos,
+  com tios e primos. Parentescos calculados a partir de quem está a ver ("Ver como").
+- **Fichas** com datas, lugares, batismo e padrinhos, ofícios, alcunhas, casamentos,
+  irmãos, notas, fontes (com links para os registos) e "onde procurar a seguir".
+- **Pesquisa** por nome, ramos que se fecham e abrem, link para cada vista.
+- **Linha do tempo**, **Aniversários**, **Apelidos por ramo**, **Curiosidades**
+  (nomes herdados dos avós, ofícios de antigamente, a vida mais longa…) e
+  **Mapas** com os lugares de nascimento.
+- **Continuar**: o que falta saber em cada pessoa, para orientar a pesquisa.
+- **Exportar** um ramo para GEDCOM (FamilySearch, MyHeritage, Ancestry…) ou PDF.
+- No modo fechado: **login**, edição no site, fotografias, links partilhados com
+  validade, e permissões por pessoa (moradas, emails, profissões).
+
+A página está em português (de Portugal), e as dicas de pesquisa são para registos
+portugueses, mas o formato serve para qualquer família.
+
+## Começar
+
+1. **Cria o teu repositório a partir deste.**
+   - Se a árvore vai ser **pública** (modo aberto), podes fazer *Fork*.
+   - Se vai ter dados que não queres públicos, usa **Use this template → Create a
+     new repository → Private** (um fork de um repositório público é sempre público).
+2. Instala as dependências (precisa de Node 22):
+
+   ```sh
+   npm install
+   npx playwright install chromium   # só para os testes com browser
+   npm test
+   ```
+
+3. Abre a árvore sem servidor: `npm run build` e depois `dist/preview.html` no browser.
+
+### Começar uma árvore nova
+
+Tudo o que se vê está em `src/data/tree.json`:
+
+- `config`: o título, a descrição, o nome do ficheiro exportado, as pessoas do
+  menu "Ver como" (`egos`: as duas primeiras são o casal central) e os nomes dos
+  dois lados (`lados`, `ramos`).
+- `people`: as pessoas (campos mais abaixo). O casal central fica na linha `r: 5`,
+  um à esquerda da coluna 4 (`s: "p"`) e o outro à direita (`s: "m"`).
+- `couples`: `[pai, mãe, [filhos]]`; `cas` e `casn`: datas e notas dos casamentos;
+  `jump`: atalhos do menu "Ir para".
+
+O mais fácil é pedir a um agente de IA (ver a secção seguinte): "Apaga a família
+de exemplo e começa a minha árvore: eu sou a Joana Silva, nasci em 1990 em Braga,
+os meus pais são…".
+
+## Usar com IA
+
+O ficheiro [`AGENTS.md`](AGENTS.md) tem as regras para agentes de IA: como
+pesquisar, que fontes usar e por que ordem, como registar cada afirmação com a
+fonte, o que nunca pôr na árvore (dados de pessoas vivas), como posicionar as
+pessoas e como fazer commits pequenos, um achado de cada vez. O
+[`docs/plano-pesquisa.md`](docs/plano-pesquisa.md) tem a estratégia por fases,
+só com fontes gratuitas online.
+
+Com o [Claude Code](https://claude.com/claude-code) (no terminal, no desktop ou na
+web), abre o repositório e pede, por exemplo:
+
+- "A minha avó chama-se Rosa Vaz Morais e nasceu a 2/05/1921.
+  Acrescenta-a." — o agente acrescenta, marca como informação da família, faz o
+  commit e pergunta se queres que procure os registos.
+- "Procura o batismo do meu bisavô no FamilySearch e no digitarq."
+- "Procura a necrologia da minha avó, que morreu em 2019."
+- "Lê esta fotografia de um assento de 1880 e diz-me quem são os pais e os avós."
+- "Faz merge e deploy."
+
+Outros agentes (Codex, Copilot, Cursor…) também leem o `AGENTS.md`.
+
+Dicas:
+
+- Dá à IA o que a família sabe (nomes, datas, terras, alcunhas): é o ponto de
+  partida mais seguro, e o agente regista-o como "informação da família".
+- Pede sempre a fonte: cada afirmação vinda de um registo fica com o link em `src`.
+- Os testes (`npm test`) verificam os dados a cada alteração: datas, ligações,
+  casais lado a lado, caixas sobrepostas, nenhum email na página.
+
+## Publicar
+
+Há dois modos. Escolhe um com a variável do repositório **`MODO`**
+(*Settings → Secrets and variables → Actions → Variables*).
+
+### Modo aberto: GitHub Pages (público, grátis)
+
+A árvore fica num site público, só de leitura, sem login, edição nem partilha.
+**Tudo o que está em `src/data/tree.json` fica público**: não ponhas datas de
+nascimento nem outros dados de pessoas vivas que elas não queiram publicados.
+`src/data/privado.json` nunca é publicado neste modo.
+
+1. *Settings → Pages → Build and deployment → Source*: **GitHub Actions**.
+2. *Settings → Secrets and variables → Actions → Variables*: cria `MODO` com o valor
+   `aberto`.
+3. Faz push para o `main` (ou corre o workflow **GitHub Pages** à mão). O site fica
+   em `https://<o-teu-utilizador>.github.io/<repositório>/`.
+
+O workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) corre
+`npm run build:pages`, que gera `dist/site/index.html` (a mesma página de
+`dist/preview.html`, com os dados embutidos) e um `robots.txt` que pede aos
+motores de busca para não indexarem. Serve em qualquer alojamento estático.
+
+### Modo fechado: Cloudflare Workers com autenticação
+
+A árvore fica num domínio teu, protegido pelo **Cloudflare Access** (só entram os
+emails que autorizares). Tem edição no site, fotografias, links partilhados com
+validade e permissões por pessoa. Usa um **repositório privado**: o
+`src/data/privado.json` vai ter emails e moradas.
+
+1. **Conta e domínio**: uma conta Cloudflare (o plano grátis chega) com um domínio
+   teu.
+2. **KV** para guardar edições, fotos e links:
+
+   ```sh
+   npx wrangler login
+   npx wrangler kv namespace create DATA
+   ```
+
+   Põe o `id` que aparece em `wrangler.toml` (`[[kv_namespaces]]`). Muda também o
+   `name` do Worker, se quiseres.
+3. **Cloudflare Access** (*Zero Trust → Access → Applications → Add → Self-hosted*):
+   - Domínio: o da árvore (por exemplo `arvore.o-teu-dominio.pt`).
+   - Política "Família": *Allow*, com os emails autorizados.
+   - Uma segunda aplicação para `arvore.o-teu-dominio.pt/p/*` com a política
+     *Bypass* (são os links partilhados, que funcionam sem login).
+   - Copia o *Application Audience (AUD) Tag* e o nome da equipa
+     (`https://<equipa>.cloudflareaccess.com`).
+4. **`src/worker/config.ts`**: muda `HOST`, `ACCESS_TEAM` e `ACCESS_AUD`.
+5. **`src/data/privado.json`**: o email do administrador (`admin`), quem tem acesso
+   (`comAcesso`, os mesmos da política do Access), a pessoa da árvore de cada email
+   (`pessoas`, para abrir centrado nela), e opcionalmente `moradas` e `profissoes`.
+6. **Domínio do Worker**: em *Workers & Pages → o teu Worker → Settings → Domains &
+   Routes*, acrescenta o domínio (ou uma rota `arvore.o-teu-dominio.pt/*`).
+7. **Publicar**:
+
+   ```sh
+   npm run typecheck && npm test
+   npx wrangler deploy
+   npx wrangler deployments list
+   ```
+
+   "No targets deployed" é normal quando o domínio está configurado no painel.
+
+Para publicar automaticamente a cada push, cria a variável `MODO` = `fechado` e os
+segredos `CLOUDFLARE_API_TOKEN` (permissão "Edit Cloudflare Workers") e
+`CLOUDFLARE_ACCOUNT_ID`: o workflow [`deploy.yml`](.github/workflows/deploy.yml)
+corre os testes e faz `wrangler deploy`.
+
+Para dar acesso a um email novo: acrescenta-o à política do Access **e** a
+`comAcesso` em `privado.json` (e a `pessoas`). No site, o administrador tem o
+separador **Acessos**, onde dá ou tira permissões e vê os links partilhados.
+
+## Estrutura
+
+| Caminho | O quê |
+|---|---|
+| `src/data/tree.json` | Os dados da árvore: `config`, `people`, `couples`, `sibl`, `cas`, `casn` e `jump`. **É aqui que se acrescentam pessoas.** Vai para o browser. |
+| `src/data/privado.json` | Só no modo fechado: emails (`pessoas`, `comAcesso`, `admin`), `moradas` e `profissoes`. Fica no Worker: chega à página apenas o que as permissões de cada pessoa deixam. |
+| `src/data/lugares.json`, `mapas.json` | Tab "Mapas": coordenadas e concelho de cada lugar de nascimento (`pl`), e os contornos de Portugal e dos concelhos. Gerados por `node scripts/mapas.mjs` (OpenStreetMap e Natural Earth), que só procura os lugares novos. |
+| `src/page/` | A página (`index.html`, `style.css`, `app.js`). `scripts/build-page.mjs` junta-os em `dist/page.html` e `dist/preview.html`. |
+| `src/worker/` | O Worker do modo fechado, em TypeScript, com [Hono](https://hono.dev): rotas, login do Cloudflare Access, permissões, KV. |
+| `tests/` | Testes com `node:test` e Playwright: dados, Worker e browser. |
+| `.github/workflows/` | `ci.yml` (testes), `pages.yml` (modo aberto), `deploy.yml` (modo fechado). |
+
+### Campos de cada pessoa
+
+Obrigatórios: `id`, `r` (geração: 5 = o casal central, 6 = os filhos, 0 = tetravós; as
+gerações mais antigas usam números negativos, e a página acrescenta as linhas
+sozinha), `x` (posição na linha), `s` (`p` um lado, `m` o outro lado, `k`
+filhos do casal central) e `rel`. Com nome: `n` e `sh` (nome curto). `g` (`f`/`m`) indica o género;
+sem `g`, conta como masculino. Sem nome, `ph` e `hint` mostram uma caixa por
+preencher.
+
+| Campo | O quê |
+|---|---|
+| `b`, `d` | Nascimento e falecimento (`AAAA-MM-DD`). `bd` para o aniversário sem ano; `ca`/`cy`/`cg` para um intervalo. |
+| `alc` | Alcunha ("o Ferrador"). Aparece na ficha como "Conhecido por", na pesquisa, no GEDCOM e nas Curiosidades. |
+| `pl` | Local de nascimento. |
+| `bh` | Hora de nascimento (`HH:MM`), quando o registo a dá. |
+| `bap`, `bapl` | Data (`AAAA-MM-DD`) e local do batismo. |
+| `pad` | Padrinhos, como aparecem no registo (nome, estado, ofício, lugar). |
+| `ofi` | Lista de ofícios segundo os registos, com o ano: `["jornaleiro (1860)", "proprietário (1881)"]`. É público; `pf` (profissão de pessoas vivas) continua em `privado.json`. |
+| `res` | Lugar onde viveu. |
+| `esc` | `true` se assinou um registo, `false` se o registo diz que não sabia escrever. |
+| `ob` | Circunstâncias do óbito: hora, causa, sacramentos, testamento, sepultura. |
+| `sib` | Irmãos (texto). |
+| `ofil` | Filhos que não estão na árvore como caixas. |
+| `note`, `tip` | Notas (apelidos e outras). |
+| `look` | Lista de pistas para continuar a pesquisa ("Onde procurar"). |
+| `src` | Fontes: lista de pares `[texto, link https]`. |
+| `disp` | Casamentos com dispensa matrimonial (parentesco ou afinidade) que envolvem a pessoa ou os pais: lista de pares `[texto, link https]`, com o texto a começar pelo ano ("1847: …"). Aparecem na ficha em "Casamentos com dispensa" e juntos nas Curiosidades. |
+| `soc` | Redes sociais: lista de pares `[rede, link https]`, como `["Facebook", "https://…"]`. Aparecem na ficha em "Redes sociais". |
+
+`cas` e `casn` usam a chave `"id1|id2"`: `cas` tem a data do casamento e `casn`
+um texto com o local, as idades e as testemunhas.
+
+Nos textos (`note`, `tip`, `sib`, `ofil`, `pad`, `ob`, `look`, `casn`), os nomes de
+pessoas da árvore viram links automaticamente. Um nome curto ("Maria") liga à
+pessoa que cumpre a relação escrita antes dele ("avô da Maria", "filhos: Maria").
+Quando isso não chega, escreve `[[id|texto]]`, por exemplo `[[hel|a avó materna]]`:
+liga sempre a essa pessoa e mostra só o texto. Um id que não exista fica só texto
+(um teste avisa). O GEDCOM e o PDF levam só o texto.
+
+### Como a página é montada
+
+`app.js` começa com `const TREE=/*TREE*/null` e tem outros marcadores
+(`/*API*/false`, `/*SHARE*/null`, `/*WHO*/""`, `/*ME*/""`, `/*EDITS*/null`,
+`/*PERM*/null`, `/*CONTACT*/null`, listados em `src/worker/markers.js`). O
+Worker preenche-os todos numa só passagem. O build falha se algum faltar ou
+aparecer repetido, ou se a página tiver um email.
+
+Os blocos `<!--PRIV-->…<!--/PRIV-->` e `<!--ADM-->…<!--/ADM-->` são removidos
+para quem não tem permissão e nas páginas partilhadas. Nos links partilhados
+(`/p/<token>`) o Worker só envia as pessoas do link e as ligações entre elas.
+
+Para ver a página sem Worker, corre `npm run build` e abre `dist/preview.html`
+no browser: funciona em modo só de leitura, sem login, edição, partilha nem
+moradas.
+
+### Dados guardados no KV (`DATA`)
+
+`edits` (alterações feitas no site), `foto:<id>`, `share:<token>`, `acl`
+(permissões por email, incluindo `fechar` = ramos que começam fechados) e `log`.
+
+## Desenvolver
+
+```sh
+npm install
+npm test            # build + todos os testes (dados, Worker e browser)
+npm run typecheck   # TypeScript
+npm run dev         # modo fechado em http://localhost:8787 (wrangler dev)
+npm run build       # dist/preview.html, para abrir no browser
+npm run build:pages # dist/site/, para o modo aberto
+```
+
+## Licença
+
+[MIT](LICENSE).

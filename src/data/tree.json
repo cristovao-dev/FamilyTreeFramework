@@ -1,0 +1,643 @@
+{
+  "_aviso": "Árvore de exemplo: todas as pessoas são fictícias. Substitui por a tua família (ver README).",
+  "config": {
+    "titulo": "Árvore da família Exemplo",
+    "descricao": "Árvore de exemplo, com pessoas fictícias: do lado da Ana e do lado do Rui, dos avós aos filhos, com tios e primos. Escolhe quem és, carrega numa pessoa ou procura-a pelo nome.",
+    "ficheiro": "arvore-exemplo",
+    "egos": [
+      {
+        "id": "ana",
+        "nome": "Ana"
+      },
+      {
+        "id": "rui",
+        "nome": "Rui"
+      },
+      {
+        "id": "tom",
+        "nome": "Tomás"
+      },
+      {
+        "id": "sof",
+        "nome": "Sofia"
+      }
+    ],
+    "lados": {
+      "p": "Lado da Ana",
+      "m": "Lado do Rui"
+    },
+    "ramos": {
+      "p": "Ramo da Ana",
+      "m": "Ramo do Rui"
+    },
+    "falecidos": []
+  },
+  "people": [
+    {
+      "id": "man",
+      "r": 3,
+      "x": -0.5,
+      "s": "p",
+      "rel": "Avô paterno",
+      "n": "Manuel Tavares Magalhães",
+      "sh": "Manuel T. Magalhães",
+      "g": "m",
+      "b": "1928-03-14",
+      "d": "2004-11-02",
+      "pl": "Guimarães",
+      "ofi": [
+        "tecelão (1950)",
+        "encarregado fabril (1975)"
+      ],
+      "alc": "o Ti Manel",
+      "note": "Pai do [[car|Carlos]] e da [[bea|Beatriz]]. Trabalhou toda a vida numa fábrica de têxteis. (Pessoa fictícia, só para exemplo.)",
+      "src": [
+        [
+          "Exemplo: assento de nascimento (fictício)",
+          "https://example.com/registo-ficticio"
+        ]
+      ]
+    },
+    {
+      "id": "gra",
+      "r": 3,
+      "x": 0.5,
+      "s": "p",
+      "rel": "Avó paterna",
+      "n": "Maria da Graça Coelho",
+      "sh": "Maria G. Coelho",
+      "g": "f",
+      "b": "1931-07-22",
+      "d": "2015-01-09",
+      "pl": "Barcelos",
+      "ob": "Morreu em casa, em Guimarães, com 83 anos.",
+      "note": "Mãe do Carlos e da Beatriz. Fazia louça de Barcelos com a mãe quando era nova."
+    },
+    {
+      "id": "tia",
+      "r": 3,
+      "x": 1.5,
+      "s": "p",
+      "rel": "Avô materno",
+      "n": "Tiago Pacheco Correia",
+      "sh": "Tiago Pacheco",
+      "g": "m",
+      "b": "1930-02-05",
+      "d": "2009-06-30",
+      "pl": "Braga",
+      "ofi": [
+        "carpinteiro (1955)"
+      ],
+      "esc": true
+    },
+    {
+      "id": "hel",
+      "r": 3,
+      "x": 2.5,
+      "s": "p",
+      "rel": "Avó materna",
+      "n": "Helena Brandão Leal",
+      "sh": "Helena Leal",
+      "g": "f",
+      "b": "1934-10-11",
+      "d": "2020-04-17",
+      "pl": "Vila Verde",
+      "sib": "1 irmã, a Rosa, mãe do Tiago e da Inês Cardoso.",
+      "note": "Mãe da [[sil|Sílvia]]. Bordadeira, conhecida na terra pelos lenços de namorados.",
+      "look": [
+        "Data de casamento por confirmar (Braga, anos 1950)."
+      ]
+    },
+    {
+      "id": "fer",
+      "r": 3,
+      "x": 4.5,
+      "s": "m",
+      "rel": "Avô do Rui",
+      "n": "Fernando Rocha Vaz",
+      "sh": "Fernando Rocha",
+      "g": "m",
+      "b": "1929-05-03",
+      "d": "2001-08-21",
+      "pl": "Évora",
+      "ofi": [
+        "ferroviário (1960)"
+      ]
+    },
+    {
+      "id": "lur",
+      "r": 3,
+      "x": 5.5,
+      "s": "m",
+      "rel": "Avó do Rui",
+      "n": "Lurdes Branco Batista",
+      "sh": "Lurdes Batista",
+      "g": "f",
+      "b": "1932-12-08",
+      "d": "2018-03-12",
+      "pl": "Estremoz"
+    },
+    {
+      "id": "ama",
+      "r": 3,
+      "x": 7.5,
+      "s": "m",
+      "rel": "Avô do Rui",
+      "n": "Amadeu Morais Freitas",
+      "sh": "Amadeu Freitas",
+      "g": "m",
+      "b": "1927-09-19",
+      "d": "1999-02-14",
+      "pl": "Lisboa",
+      "ofi": [
+        "tipógrafo (1952)"
+      ],
+      "tip": "Curiosidade: emigrou para França em 1963 e voltou em 1970."
+    },
+    {
+      "id": "ade",
+      "r": 3,
+      "x": 8.5,
+      "s": "m",
+      "rel": "Avó do Rui",
+      "n": "Adelaide Castro Freitas",
+      "sh": "Adelaide Freitas",
+      "g": "f",
+      "b": "1933-04-27",
+      "d": "2011-10-05",
+      "pl": "Sintra"
+    },
+    {
+      "id": "rog",
+      "r": 4,
+      "x": -3.5,
+      "s": "p",
+      "rel": "Tio (marido da Beatriz)",
+      "n": "Rogério Pinto Aguiar",
+      "sh": "Rogério Aguiar",
+      "g": "m",
+      "b": "1955-06-01",
+      "pl": "Braga"
+    },
+    {
+      "id": "bea",
+      "r": 4,
+      "x": -2.5,
+      "s": "p",
+      "rel": "Tia",
+      "n": "Beatriz Coelho Magalhães",
+      "sh": "Beatriz Magalhães",
+      "g": "f",
+      "b": "1957-09-15",
+      "pl": "Guimarães",
+      "note": "Irmã mais velha do Carlos. Casou com o Rogério Aguiar."
+    },
+    {
+      "id": "car",
+      "r": 4,
+      "x": 0.5,
+      "s": "p",
+      "rel": "Pai",
+      "n": "Carlos Coelho Magalhães",
+      "sh": "Carlos Magalhães",
+      "g": "m",
+      "b": "1959-01-20",
+      "pl": "Guimarães",
+      "note": "Pai da [[ana|Ana]]. Casou com a Sílvia em Braga."
+    },
+    {
+      "id": "sil",
+      "r": 4,
+      "x": 2.5,
+      "s": "p",
+      "rel": "Mãe",
+      "n": "Sílvia Leal Pacheco",
+      "sh": "Sílvia Pacheco",
+      "g": "f",
+      "b": "1961-03-30",
+      "pl": "Braga"
+    },
+    {
+      "id": "luis",
+      "r": 4,
+      "x": 5.5,
+      "s": "m",
+      "rel": "Sogro",
+      "n": "Luís Batista Rocha",
+      "sh": "Luís Rocha",
+      "g": "m",
+      "b": "1956-11-11",
+      "pl": "Évora",
+      "note": "Pai do Rui, do Gonçalo e da Marta."
+    },
+    {
+      "id": "ine",
+      "r": 4,
+      "x": 6.5,
+      "s": "m",
+      "rel": "Sogra",
+      "n": "Inês Freitas Rocha",
+      "sh": "Inês Rocha",
+      "g": "f",
+      "b": "1958-02-25",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "rob",
+      "r": 4,
+      "x": 9,
+      "s": "m",
+      "rel": "Tio do Rui",
+      "n": "Roberto Freitas",
+      "sh": "Roberto Freitas",
+      "g": "m",
+      "b": "1960-07-07",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "lou",
+      "r": 4,
+      "x": 10,
+      "s": "m",
+      "rel": "Mulher do Roberto",
+      "n": "Lourdes Seixas Freitas",
+      "sh": "Lourdes Freitas",
+      "g": "f",
+      "b": "1962-05-19",
+      "pl": "Sintra"
+    },
+    {
+      "id": "cla",
+      "r": 4,
+      "x": 12,
+      "s": "m",
+      "rel": "Tia do Rui",
+      "n": "Clara Freitas Castro",
+      "sh": "Clara Freitas",
+      "g": "f",
+      "b": "1963-08-02",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "nuno",
+      "r": 4,
+      "x": 13,
+      "s": "m",
+      "rel": "Tio do Rui",
+      "n": "Nuno Castro Freitas",
+      "sh": "Nuno Freitas",
+      "g": "m",
+      "b": "1966-12-24",
+      "pl": "Sintra"
+    },
+    {
+      "id": "sar",
+      "r": 4,
+      "x": 14,
+      "s": "m",
+      "rel": "Mulher do Nuno",
+      "n": "Sara Lima",
+      "sh": "Sara Lima",
+      "g": "f",
+      "b": "1968-04-04",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "dua",
+      "r": 5,
+      "x": -3.5,
+      "s": "p",
+      "rel": "Primo",
+      "n": "Duarte Magalhães Aguiar",
+      "sh": "Duarte Aguiar",
+      "g": "m",
+      "b": "1982-02-12",
+      "pl": "Braga"
+    },
+    {
+      "id": "rit",
+      "r": 5,
+      "x": -2.5,
+      "s": "p",
+      "rel": "Prima",
+      "n": "Rita Magalhães Aguiar",
+      "sh": "Rita Aguiar",
+      "g": "f",
+      "b": "1985-10-30",
+      "pl": "Braga"
+    },
+    {
+      "id": "ana",
+      "r": 5,
+      "x": 2.5,
+      "s": "p",
+      "rel": "Tu",
+      "n": "Ana Pacheco Magalhães",
+      "sh": "Ana Magalhães",
+      "g": "f",
+      "b": "1988-05-17",
+      "pl": "Braga",
+      "note": "Filha do Carlos e da Sílvia. Casou com o Rui em Évora."
+    },
+    {
+      "id": "rui",
+      "r": 5,
+      "x": 4.5,
+      "s": "m",
+      "rel": "Marido",
+      "n": "Rui Freitas Rocha",
+      "sh": "Rui Rocha",
+      "g": "m",
+      "b": "1986-09-03",
+      "pl": "Évora"
+    },
+    {
+      "id": "gon",
+      "r": 5,
+      "x": 5.5,
+      "s": "m",
+      "rel": "Cunhado",
+      "n": "Gonçalo Freitas Rocha",
+      "sh": "Gonçalo Rocha",
+      "g": "m",
+      "b": "1989-06-21",
+      "pl": "Évora"
+    },
+    {
+      "id": "marta",
+      "r": 5,
+      "x": 6.5,
+      "s": "m",
+      "rel": "Cunhada",
+      "n": "Marta Freitas Rocha",
+      "sh": "Marta Rocha",
+      "g": "f",
+      "b": "1991-01-08",
+      "pl": "Évora",
+      "note": "Irmã mais nova do Rui. Casada com o Hugo Lobo."
+    },
+    {
+      "id": "hug",
+      "r": 5,
+      "x": 7.5,
+      "s": "m",
+      "rel": "Marido da Marta",
+      "n": "Hugo Valente Pinto Lobo",
+      "sh": "Hugo Lobo",
+      "g": "m",
+      "b": "1990-03-15",
+      "pl": "Lisboa",
+      "note": "Casado com a Marta. Conheceram-se na universidade, em Lisboa."
+    },
+    {
+      "id": "c1",
+      "r": 5,
+      "x": 8.5,
+      "s": "m",
+      "rel": "Prima do Rui",
+      "n": "Joana Seixas Freitas",
+      "sh": "Joana Freitas",
+      "g": "f",
+      "b": "1987-11-02",
+      "pl": "Sintra"
+    },
+    {
+      "id": "c2",
+      "r": 5,
+      "x": 9.5,
+      "s": "m",
+      "rel": "Primo do Rui",
+      "n": "André Seixas Freitas",
+      "sh": "André Freitas",
+      "g": "m",
+      "b": "1990-08-14",
+      "pl": "Sintra"
+    },
+    {
+      "id": "c3",
+      "r": 5,
+      "x": 10.5,
+      "s": "m",
+      "rel": "Primo do Rui",
+      "n": "Miguel Seixas Freitas",
+      "sh": "Miguel Freitas",
+      "g": "m",
+      "b": "1994-12-01",
+      "pl": "Sintra"
+    },
+    {
+      "id": "pri",
+      "r": 5,
+      "x": 13.5,
+      "s": "m",
+      "rel": "Prima do Rui",
+      "n": "Leonor Lima Freitas",
+      "sh": "Leonor Freitas",
+      "g": "f",
+      "b": "1997-07-25",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "tom",
+      "r": 6,
+      "x": 2.5,
+      "s": "k",
+      "rel": "Filho",
+      "n": "Tomás Magalhães Rocha",
+      "sh": "Tomás Rocha",
+      "g": "m",
+      "b": "2016-04-09",
+      "pl": "Évora"
+    },
+    {
+      "id": "sof",
+      "r": 6,
+      "x": 3.5,
+      "s": "k",
+      "rel": "Filha",
+      "n": "Sofia Magalhães Rocha",
+      "sh": "Sofia Rocha",
+      "g": "f",
+      "b": "2019-10-22",
+      "pl": "Évora"
+    },
+    {
+      "id": "mat",
+      "r": 6,
+      "x": 7,
+      "s": "m",
+      "rel": "Sobrinho",
+      "n": "Mateus Rocha Lobo",
+      "sh": "Mateus Lobo",
+      "g": "m",
+      "b": "2021-02-02",
+      "pl": "Lisboa"
+    },
+    {
+      "id": "lia",
+      "r": 6,
+      "x": -3,
+      "s": "p",
+      "rel": "Sobrinha (2.º grau)",
+      "n": "Lia Aguiar Rebelo",
+      "sh": "Lia Rebelo",
+      "g": "f",
+      "b": "2014-06-18",
+      "pl": "Braga"
+    },
+    {
+      "id": "ped",
+      "r": 6,
+      "x": -2,
+      "s": "p",
+      "rel": "Sobrinho (2.º grau)",
+      "n": "Pedro Aguiar Rebelo",
+      "sh": "Pedro Rebelo",
+      "g": "m",
+      "b": "2017-09-05",
+      "pl": "Braga"
+    },
+    {
+      "id": "cos",
+      "r": 5,
+      "x": -1.5,
+      "s": "p",
+      "rel": "Marido da Rita",
+      "ph": "Marido da Rita",
+      "hint": "Nome por saber"
+    }
+  ],
+  "couples": [
+    [
+      "man",
+      "gra",
+      [
+        "bea",
+        "car"
+      ]
+    ],
+    [
+      "tia",
+      "hel",
+      [
+        "sil"
+      ]
+    ],
+    [
+      "fer",
+      "lur",
+      [
+        "luis"
+      ]
+    ],
+    [
+      "ama",
+      "ade",
+      [
+        "ine",
+        "rob",
+        "cla",
+        "nuno"
+      ]
+    ],
+    [
+      "rog",
+      "bea",
+      [
+        "dua",
+        "rit"
+      ]
+    ],
+    [
+      "car",
+      "sil",
+      [
+        "ana"
+      ]
+    ],
+    [
+      "luis",
+      "ine",
+      [
+        "rui",
+        "gon",
+        "marta"
+      ]
+    ],
+    [
+      "rob",
+      "lou",
+      [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    ],
+    [
+      "nuno",
+      "sar",
+      [
+        "pri"
+      ]
+    ],
+    [
+      "ana",
+      "rui",
+      [
+        "tom",
+        "sof"
+      ]
+    ],
+    [
+      "marta",
+      "hug",
+      [
+        "mat"
+      ]
+    ],
+    [
+      "cos",
+      "rit",
+      [
+        "lia",
+        "ped"
+      ]
+    ]
+  ],
+  "sibl": [],
+  "cas": {
+    "man|gra": "1954-06-12",
+    "tia|hel": "1956-09-08",
+    "car|sil": "1985-07-20",
+    "luis|ine": "1984-05-05",
+    "ana|rui": "2014-09-13",
+    "marta|hug": "2019-06-01",
+    "rog|bea": "1980-04-19"
+  },
+  "casn": {
+    "ana|rui": "Casaram na igreja de São Francisco, em Évora; testemunhas: o Gonçalo e a Rita. (Exemplo fictício.)",
+    "car|sil": "Casaram na Sé de Braga. (Exemplo fictício.)"
+  },
+  "jump": [
+    [
+      "ana",
+      "Ana e Rui"
+    ],
+    [
+      "man",
+      "Avós da Ana"
+    ],
+    [
+      "fer",
+      "Avós do Rui"
+    ],
+    [
+      "bea",
+      "Beatriz e Rogério"
+    ],
+    [
+      "rob",
+      "Roberto e Lourdes"
+    ]
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+# Gerados pelos testes (contêm dados da família renderizados)
+tests/w.mjs
+tests/*.html
+tests/*.png
+dist/
+tests/.tmp/
+test-results/
