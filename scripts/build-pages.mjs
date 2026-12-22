@@ -49,14 +49,24 @@ button{background:#2F7A55;color:#fff;border-color:#2F7A55;cursor:pointer}#e{colo
 <input id="c" type="password" placeholder="Código secreto" autocomplete="current-password" autofocus required>
 <button>Entrar</button><p id="e"></p></form>
 <script>
+(()=>{ // isolado: a página decifrada tem os seus próprios nomes globais
 const B=${blob.replace(/</g, '\\u003c')};
 const b64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const show=async k=>{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
+document.open();document.write(new TextDecoder().decode(p));document.close();};
 f.onsubmit=async ev=>{ev.preventDefault();e.textContent='A abrir…';
 try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.value.trim()),'PBKDF2',false,['deriveKey']);
-const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(B.s),iterations:B.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['decrypt']);
-const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
-document.open();document.write(new TextDecoder().decode(p));document.close();
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(B.s),iterations:B.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['decrypt']);
+await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
+try{sessionStorage.setItem('arvore-chave',btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',k)))))}catch(_){}
+await show(k);
 }catch(_){e.textContent='Código errado.';c.select();}};
+// A página recarrega-se ao guardar alterações: neste separador, a chave já aceite reabre sem voltar a pedir o código.
+addEventListener('load',async()=>{let s=null;try{s=sessionStorage.getItem('arvore-chave')}catch(_){}
+if(!s)return;e.textContent='A abrir…';
+try{await show(await crypto.subtle.importKey('raw',b64(s),'AES-GCM',false,['decrypt']));}
+catch(_){e.textContent='';try{sessionStorage.removeItem('arvore-chave')}catch(x){}}},{once:true});
+})();
 </script></body></html>`;
 }
 
