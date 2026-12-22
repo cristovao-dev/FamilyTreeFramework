@@ -1,6 +1,6 @@
 # FamilyTreeFramework
 
-[![Site de exemplo](https://img.shields.io/badge/site-GitHub%20Pages-2F7A55)](https://neteinstein.github.io/FamilyTreeFramework/)
+[![Site de exemplo](https://img.shields.io/badge/site-GitHub%20Pages-2F7A55)](https://cristovao-dev.github.io/FamilyTreeFramework/)
 [![License: Sustainable Use 1.0](https://img.shields.io/badge/license-Sustainable%20Use%201.0-8B5CF6)](LICENSE)
 [![Donate](https://img.shields.io/badge/donate-%E2%99%A5-EC4899)](https://www.pedrovicente.pt/donate)
 
