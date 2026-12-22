@@ -101,7 +101,7 @@ Dicas:
   [digitarq](https://digitarq.arquivos.pt/) e no
   [Arquivo da Universidade de Coimbra](https://pesquisa.auc.uc.pt/), o mais fácil é
   dar-lhe acesso ao teu browser com um plugin, como o
-  [Claude in Chrome](https://claude.com/chrome): o FamilySearch precisa de sessão
+  [Claude in Chrome](https://claude.com/claude-in-chrome): o FamilySearch precisa de sessão
   iniciada e estes sites costumam bloquear pedidos automáticos, por isso o agente
   usa o browser onde já entraste com a tua conta.
 - Os testes (`npm test`) verificam os dados a cada alteração: datas, ligações,
