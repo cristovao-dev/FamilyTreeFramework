@@ -135,6 +135,24 @@ O workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) corre
 `dist/preview.html`, com os dados embutidos) e um `robots.txt` que pede aos
 motores de busca para não indexarem. Serve em qualquer alojamento estático.
 
+#### Entrada com código (opcional)
+
+A página é publicada cifrada e um Worker pequeno ([`unlock/`](unlock/index.js))
+só entrega a chave a quem escrever o código certo (no máximo 5 tentativas por
+minuto).
+
+1. Em [`unlock/wrangler.toml`](unlock/wrangler.toml), muda o domínio e `ORIGIN`.
+2. `npx wrangler deploy --config unlock/wrangler.toml`
+3. Segredos do Worker, cada um com `npx wrangler secret put <NOME> --config
+   unlock/wrangler.toml`: `SITE_CODE`, `EDIT_CODE` e `PAGE_KEY` (32 bytes em
+   base64: `openssl rand -base64 32`).
+4. No GitHub: o mesmo `PAGE_KEY` como segredo e `UNLOCK_URL`
+   (`https://<domínio-do-worker>/unlock`) como variável; volta a correr o
+   workflow **GitHub Pages**.
+
+Isto protege o site, não o repositório: se ele for público, o
+`src/data/tree.json` continua legível no GitHub.
+
 ### Modo fechado: Cloudflare Workers com autenticação
 
 A árvore fica num domínio teu, protegido pelo **Cloudflare Access** (só entram os

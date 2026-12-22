@@ -3,10 +3,11 @@
 // src/data/tree.json e funciona só de leitura, sem login, edição nem partilha.
 // src/data/privado.json nunca entra aqui.
 //
-// Código secreto: se a variável de ambiente SITE_CODE estiver definida, a página
-// inteira (dados incluídos) é cifrada com AES-256-GCM (chave derivada do código
-// com PBKDF2) e o index.html passa a ser só um ecrã de entrada que a decifra no
-// browser. Sem o código, o conteúdo não se lê (nem no código-fonte da página).
+// Entrada protegida (opcional): com PAGE_KEY (32 bytes em base64) e UNLOCK_URL
+// (o /unlock de unlock/index.js), a página inteira, dados incluídos, é cifrada com
+// AES-256-GCM e o index.html passa a ser um ecrã de entrada. O código é verificado
+// pela API, que só então devolve a chave; a página não leva nem o código nem nada
+// de onde o adivinhar. Os mesmos dois valores servem para o código de edição.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -16,25 +17,21 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist/site');
 fs.mkdirSync(out, { recursive: true });
 let preview = fs.readFileSync(path.join(root, 'dist/preview.html'), 'utf8');
-// Código de edição (opcional): a página leva só um hash (PBKDF2) e pede o código para desbloquear a edição.
-// É uma trava de conveniência no browser, não segurança: quem abre a página pode sempre ver os dados.
-const editCode = (process.env.EDIT_CODE || '').trim();
-if (editCode) {
-  const s = crypto.randomBytes(16), n = 300000;
-  const h = crypto.pbkdf2Sync(editCode, s, n, 32, 'sha256');
-  const tag = '/*EDITLOCK*/null';
-  if (preview.split(tag).length !== 2) { console.error('build-pages: marcador ' + tag + ' em falta'); process.exit(1); }
-  preview = preview.replace(tag, () => JSON.stringify({ s: s.toString('base64'), n, h: h.toString('base64') }));
-}
-const code = (process.env.SITE_CODE || '').trim();
-const ITER = 600000;
 
-function gate(html, code) {
-  const salt = crypto.randomBytes(16), iv = crypto.randomBytes(12);
-  const key = crypto.pbkdf2Sync(code, salt, ITER, 32, 'sha256');
+const fail = msg => { console.error('build-pages: ' + msg); process.exit(1); };
+const pageKey = (process.env.PAGE_KEY || '').trim();
+const url = (process.env.UNLOCK_URL || '').trim();
+// Falhar em vez de publicar aberto por engano quando a configuração está incompleta.
+if (Boolean(pageKey) !== Boolean(url)) fail('PAGE_KEY e UNLOCK_URL vão juntos (os dois ou nenhum)');
+if (process.env.SITE_CODE && !pageKey) fail('SITE_CODE já não serve sozinho: configura PAGE_KEY e UNLOCK_URL (ver unlock/)');
+
+const js = o => JSON.stringify(o).replace(/</g, '\\u003c');
+
+function gate(html, key) {
+  const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', key, iv);
   const enc = Buffer.concat([c.update(html, 'utf8'), c.final(), c.getAuthTag()]); // WebCrypto espera a tag no fim
-  const blob = JSON.stringify({ s: salt.toString('base64'), i: iv.toString('base64'), d: enc.toString('base64'), n: ITER });
+  const blob = js({ i: iv.toString('base64'), d: enc.toString('base64'), u: url });
   return `<!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,28 +47,38 @@ button{background:#2F7A55;color:#fff;border-color:#2F7A55;cursor:pointer}#e{colo
 <button>Entrar</button><p id="e"></p></form>
 <script>
 (()=>{ // isolado: a página decifrada tem os seus próprios nomes globais
-const B=${blob.replace(/</g, '\\u003c')};
+const B=${blob};
 const b64=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
-const show=async k=>{const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
+const show=async s=>{const k=await crypto.subtle.importKey('raw',b64(s),'AES-GCM',false,['decrypt']);
+const p=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
 document.open();document.write(new TextDecoder().decode(p));document.close();};
 f.onsubmit=async ev=>{ev.preventDefault();e.textContent='A abrir…';
-try{const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.value.trim()),'PBKDF2',false,['deriveKey']);
-const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(B.s),iterations:B.n,hash:'SHA-256'},m,{name:'AES-GCM',length:256},true,['decrypt']);
-await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(B.i)},k,b64(B.d));
-try{sessionStorage.setItem('arvore-chave',btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw',k)))))}catch(_){}
-await show(k);
-}catch(_){e.textContent='Código errado.';c.select();}};
+try{const r=await fetch(B.u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c.value.trim(),kind:'site'})});
+if(r.status===401){e.textContent='Código errado.';c.select();return}
+if(r.status===429){e.textContent='Demasiadas tentativas. Espera um minuto.';return}
+if(!r.ok)throw 0;const{key}=await r.json();
+try{sessionStorage.setItem('arvore-chave',key)}catch(_){}
+await show(key);
+}catch(_){e.textContent='Não foi possível entrar. Tenta outra vez.';}};
 // A página recarrega-se ao guardar alterações: neste separador, a chave já aceite reabre sem voltar a pedir o código.
 addEventListener('load',async()=>{let s=null;try{s=sessionStorage.getItem('arvore-chave')}catch(_){}
 if(!s)return;e.textContent='A abrir…';
-try{await show(await crypto.subtle.importKey('raw',b64(s),'AES-GCM',false,['decrypt']));}
-catch(_){e.textContent='';try{sessionStorage.removeItem('arvore-chave')}catch(x){}}},{once:true});
+try{await show(s)}catch(_){e.textContent='';try{sessionStorage.removeItem('arvore-chave')}catch(x){}}},{once:true});
 })();
 </script></body></html>`;
 }
 
-fs.writeFileSync(path.join(out, 'index.html'), code ? gate(preview, code) : preview);
+let index = preview;
+if (pageKey) {
+  const key = Buffer.from(pageKey, 'base64');
+  if (key.length !== 32) fail('PAGE_KEY tem de ser 32 bytes em base64');
+  // O código de edição é verificado pela mesma API (trava de conveniência: as edições só mudam o browser de quem as faz).
+  const tag = '/*EDITLOCK*/null';
+  if (preview.split(tag).length !== 2) fail('marcador ' + tag + ' em falta');
+  index = gate(preview.replace(tag, () => js({ u: url })), key);
+}
+fs.writeFileSync(path.join(out, 'index.html'), index);
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 // Quem quiser que os motores de busca não indexem a árvore pode manter isto.
 fs.writeFileSync(path.join(out, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-console.log('build-pages: dist/site/index.html' + (code ? ' (protegido por código)' : ' (sem código)'));
+console.log('build-pages: dist/site/index.html' + (pageKey ? ' (protegido por código)' : ' (sem código)'));

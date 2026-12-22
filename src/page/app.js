@@ -7,7 +7,7 @@ if(BRANCO){const B=/*BLANK*/null;for(const k in TREE)delete TREE[k];Object.assig
 // Edições feitas neste browser (modo aberto): a árvore inteira, guardada em localStorage.
 if(!API)try{const d=JSON.parse(localStorage.getItem('arvore-dados')||'null');if(d&&Array.isArray(d.people)&&d.config){for(const k in TREE)delete TREE[k];Object.assign(TREE,d)}}catch(err){}
 const BASE=JSON.parse(JSON.stringify(TREE));
-// Bloqueio da edição (modo aberto): se o build levar o hash de EDIT_CODE, só se edita depois de o código ser aceite neste separador.
+// Bloqueio da edição (modo aberto): se o build levar o endereço da API de entrada (ver unlock/), só se edita depois de o código ser aceite neste separador.
 const EL=/*EDITLOCK*/null;
 const lockedNow=()=>{if(!EL)return false;try{return sessionStorage.getItem('arvore-edit')!=='1'}catch(err){return true}};
 const CONF=Object.assign({titulo:'Árvore genealógica',ficheiro:'arvore',egos:[],lados:{p:'Um lado',m:'O outro lado'},ramos:{p:'Um ramo',m:'O outro ramo'}},TREE.config||{});
@@ -850,10 +850,10 @@ function lask(title,fields,vals,run){
  document.getElementById('lfc').onclick=()=>dlg.close();
  document.getElementById('lf').onsubmit=e=>{e.preventDefault();const f=e.target,v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());
   try{const d=lcp(),sel=run(d,v);lsave(d,sel)}catch(err){document.getElementById('lfe').textContent=err.message}}}
-async function lcheck(c){const b=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
- const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
- const h=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b(EL.s),iterations:EL.n,hash:'SHA-256'},m,256)),e=b(EL.h);
- return h.length===e.length&&h.every((v,i)=>v===e[i])}
+async function lcheck(c){const r=await fetch(EL.u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c,kind:'edit'})});
+ if(r.status===429)throw new Error('Demasiadas tentativas. Espera um minuto.');
+ if(!r.ok&&r.status!==401)throw new Error('Não foi possível verificar o código.');
+ return r.ok}
 function localActs(id){if(!LOCAL||lockedNow())return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
  return B('edit','Editar')+B('child','Adicionar filho/a')+B('partner','Adicionar parceiro/a')+B('parent','Adicionar pai/mãe')+B('del','Remover')}
 if(LOCAL){
@@ -868,7 +868,7 @@ if(LOCAL){
    openDlg('Desbloquear edição','<form id="lu" class="edf"><label>Código de edição<input name="c" type="password" autocomplete="off" required></label><p class="err" id="lue" role="alert"></p><div class="row"><button type="submit" class="mk">Desbloquear</button><button type="button" class="mk2" id="luc">Cancelar</button></div></form>');
    document.getElementById('luc').onclick=()=>dlg.close();
    document.getElementById('lu').onsubmit=async e=>{e.preventDefault();const er=document.getElementById('lue');er.textContent='';
-    try{if(await lcheck(e.target.elements.c.value.trim())){try{sessionStorage.setItem('arvore-edit','1')}catch(err){}location.reload()}else er.textContent='Código errado.'}catch(err){er.textContent='Não foi possível verificar o código.'}}}}
+    try{if(await lcheck(e.target.elements.c.value.trim())){try{sessionStorage.setItem('arvore-edit','1')}catch(err){}location.reload()}else er.textContent='Código errado.'}catch(err){er.textContent=err.message}}}}
  const x=document.getElementById('lexp'),i=document.getElementById('limp');
  if(x&&i){x.hidden=i.hidden=false;
   x.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BASE,null,2)],{type:'application/json'}));a.download=(CONF.ficheiro||'arvore')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};

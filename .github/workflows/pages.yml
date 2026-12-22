@@ -34,8 +34,8 @@ jobs:
       - run: npm ci
       - run: npm run build:pages
         env:
-          SITE_CODE: ${{ secrets.SITE_CODE }}
-          EDIT_CODE: ${{ secrets.EDIT_CODE }}
+          PAGE_KEY: ${{ secrets.PAGE_KEY }}
+          UNLOCK_URL: ${{ vars.UNLOCK_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site
