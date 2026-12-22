@@ -1,5 +1,5 @@
 # Modo aberto: publica a árvore no GitHub Pages, só de leitura e sem login.
-# Só corre se a variável do repositório MODO for "aberto"
+# Num fork, só corre se a variável do repositório MODO for "aberto"
 # (Settings → Secrets and variables → Actions → Variables) e o Pages estiver
 # configurado com a fonte "GitHub Actions" (Settings → Pages).
 # Atenção: no modo aberto, tudo o que está em src/data/tree.json fica público.
@@ -21,7 +21,9 @@ concurrency:
 
 jobs:
   build:
-    if: vars.MODO == 'aberto'
+    # No próprio FamilyTreeFramework (só a família de exemplo) publica sempre;
+    # nos forks, só com MODO=aberto, para ninguém publicar dados reais sem querer.
+    if: vars.MODO == 'aberto' || github.repository == 'neteinstein/FamilyTreeFramework'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
