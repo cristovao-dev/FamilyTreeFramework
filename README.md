@@ -62,6 +62,11 @@ Tudo o que se vê está em `src/data/tree.json`:
 - `couples`: `[pai, mãe, [filhos]]`; `cas` e `casn`: datas e notas dos casamentos;
   `jump`: atalhos do menu "Ir para".
 
+Para limpar tudo e começar do casal central em branco, corre `npm run
+template:clear` (substitui `tree.json` e `privado.json` pelos modelos de
+`src/data/templates/`; faz commit antes). `npm run template:example` volta à
+família de exemplo.
+
 O mais fácil é pedir a um agente de IA (ver a secção seguinte): "Apaga a família
 de exemplo e começa a minha árvore: eu sou a Joana Silva, nasci em 1990 em Braga,
 os meus pais são…".

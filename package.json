@@ -10,6 +10,8 @@
     "test:unit": "npm run build && node --test --test-concurrency=1 tests/data.test.mjs tests/worker.test.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "template:clear": "node scripts/template.mjs clear",
+    "template:example": "node scripts/template.mjs example",
     "build:pages": "node scripts/build-page.mjs && node scripts/build-pages.mjs"
   },
   "dependencies": {

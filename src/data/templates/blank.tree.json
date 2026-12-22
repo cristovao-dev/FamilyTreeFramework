@@ -1,0 +1,24 @@
+{
+  "_aviso": "Árvore em branco: só o casal central. Substitui os nomes e vai acrescentando pessoas (ver README e AGENTS.md).",
+  "config": {
+    "titulo": "A minha árvore genealógica",
+    "descricao": "Árvore genealógica da minha família. Escolhe quem és, carrega numa pessoa ou procura-a pelo nome.",
+    "ficheiro": "arvore",
+    "egos": [
+      { "id": "eu", "nome": "Eu" },
+      { "id": "par", "nome": "Par" }
+    ],
+    "lados": { "p": "Lado do primeiro", "m": "Lado do segundo" },
+    "ramos": { "p": "Ramo do primeiro", "m": "Ramo do segundo" },
+    "falecidos": []
+  },
+  "people": [
+    { "id": "eu", "r": 5, "x": 2.5, "s": "p", "rel": "Tu", "n": "O teu nome", "sh": "O teu nome", "g": "m" },
+    { "id": "par", "r": 5, "x": 4.5, "s": "m", "rel": "Parceiro(a)", "n": "Nome do par", "sh": "Nome do par", "g": "f" }
+  ],
+  "couples": [["eu", "par", []]],
+  "sibl": [],
+  "cas": {},
+  "casn": {},
+  "jump": [["eu", "Eu e o par"]]
+}

@@ -1,0 +1,18 @@
+{
+  "_aviso": "Dados pessoais: ficam só no Worker (modo fechado no Cloudflare). Chegam à página apenas filtrados pelas permissões de quem está a ver (ver contactsFor em src/worker/page.ts). No modo aberto (GitHub Pages) este ficheiro não é usado. Estes são exemplos fictícios: troca-os pelos da tua família e NÃO publiques este ficheiro num repositório público.",
+  "admin": "admin@example.com",
+  "comAcesso": [
+    "admin@example.com",
+    "rui@example.com"
+  ],
+  "pessoas": {
+    "admin@example.com": "ana",
+    "rui@example.com": "rui"
+  },
+  "profissoes": {
+    "ana": "Profissão de exemplo"
+  },
+  "moradas": {
+    "ana": "Rua de Exemplo, 1, Localidade de Exemplo"
+  }
+}

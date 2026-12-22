@@ -1,0 +1,12 @@
+{
+  "_aviso": "Dados pessoais: ficam só no Worker (modo fechado no Cloudflare). No modo aberto (GitHub Pages) este ficheiro não é usado. Troca o email pelo teu e NÃO publiques este ficheiro num repositório público.",
+  "admin": "admin@example.com",
+  "comAcesso": [
+    "admin@example.com"
+  ],
+  "pessoas": {
+    "admin@example.com": "eu"
+  },
+  "profissoes": {},
+  "moradas": {}
+}
