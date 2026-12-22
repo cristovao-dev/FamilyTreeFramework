@@ -1,0 +1,24 @@
+{
+  "_aviso": "Dados fictícios para os testes.",
+  "admin": "admin@example.test",
+  "comAcesso": ["admin@example.test", "rui@example.test", "carlos@example.test", "silvia@example.test", "nuno@example.test"],
+  "pessoas": {
+    "admin@example.test": "ana",
+    "ana.outra@example.test": "ana",
+    "rui@example.test": "rui",
+    "carlos@example.test": "car",
+    "silvia@example.test": "sil",
+    "nuno@example.test": "nuno",
+    "luis@example.test": "luis",
+    "marta@example.test": "marta"
+  },
+  "profissoes": {
+    "ana": "Profissao Ficticia A",
+    "car": "Profissao Ficticia B"
+  },
+  "moradas": {
+    "ana": "Rua Ficticia, 1, Lugar de Teste",
+    "rui": "Rua Ficticia, 1, Lugar de Teste",
+    "rob": "Largo Imaginario, 4, Vila de Teste"
+  }
+}

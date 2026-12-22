@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árvore genealógica</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23173d2f%22/%3E%3Cpath d=%22M29 36h6v18h-6z%22 fill=%22%23b07a45%22/%3E%3Cpath d=%22M32 54v-6M32 44l-8-6M32 42l8-7%22 stroke=%22%23b07a45%22 stroke-width=%224%22 stroke-linecap=%22round%22 fill=%22none%22/%3E%3Ccircle cx=%2232%22 cy=%2224%22 r=%2214%22 fill=%22%235fae7c%22/%3E%3Ccircle cx=%2220%22 cy=%2231%22 r=%229%22 fill=%22%234a9a68%22/%3E%3Ccircle cx=%2244%22 cy=%2231%22 r=%229%22 fill=%22%234a9a68%22/%3E%3Ccircle cx=%2232%22 cy=%2217%22 r=%228%22 fill=%22%237cc495%22/%3E%3Ccircle cx=%2225%22 cy=%2222%22 r=%222.4%22 fill=%22%23e7b43a%22/%3E%3Ccircle cx=%2240%22 cy=%2226%22 r=%222.4%22 fill=%22%23e7b43a%22/%3E%3Ccircle cx=%2231%22 cy=%2232%22 r=%222.4%22 fill=%22%23e7b43a%22/%3E%3C/svg%3E">
+<meta name="claude:search" content="Árvore genealógica interativa de uma família, com cinco gerações e parentescos calculados a partir de quem se escolhe ver, dispostas em linhas ligadas por traços. Carrega-se numa pessoa para ver o nome completo, datas, local de nascimento, notas sobre os apelidos e onde procurar registos. Inclui as pessoas ainda por preencher e uma lista de próximos passos de pesquisa. Também conhecida como family tree ou genealogia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="band"><div class="in">
+<h1 id="titulo">Árvore genealógica</h1>
+<p id="desc">Dos dois lados da família, dos antepassados mais antigos que conhecemos aos filhos, com tios e primos. Escolhe quem és, carrega numa pessoa ou procura-a pelo nome para ver os detalhes. Em Continuar estão os próximos passos da pesquisa.</p>
+<div class="meter"><div class="bar"><i id="prog"></i></div><span id="progt"></span></div>
+<p class="acct" id="acct"></p>
+<nav class="tabs" role="tablist" aria-label="Secções"><button type="button" role="tab" id="t-arvore" aria-controls="p-arvore" aria-selected="true">Árvore genealógica</button><button type="button" role="tab" id="t-tl" aria-controls="p-tl" aria-selected="false" tabindex="-1">Linha do tempo</button><button type="button" role="tab" id="t-bd" aria-controls="p-bd" aria-selected="false" tabindex="-1">Aniversários</button><button type="button" role="tab" id="t-ap" aria-controls="p-ap" aria-selected="false" tabindex="-1">Apelidos</button><button type="button" role="tab" id="t-of" aria-controls="p-of" aria-selected="false" tabindex="-1">Ofícios</button><button type="button" role="tab" id="t-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Curiosidades</button><button type="button" role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Mapas</button><button type="button" role="tab" id="t-cont" aria-controls="p-cont" aria-selected="false" tabindex="-1">Continuar</button><button type="button" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false" tabindex="-1">Exportar</button><!--ADM--><button type="button" role="tab" id="t-adm" aria-controls="p-adm" aria-selected="false" tabindex="-1">Configurações</button><!--/ADM--></nav>
+</div></header>
+
+<main class="band" id="p-arvore" role="tabpanel" aria-labelledby="t-arvore"><div class="in layout">
+<section>
+<div class="tools"><span id="egoNote"></span><div class="search"><input id="q" type="search" placeholder="Procurar pessoa pelo nome ( / )" aria-label="Procurar pessoa pelo nome" autocomplete="off"><div id="res" role="listbox"></div></div>
+<select id="jump" aria-label="Ir para um ramo"><option value="">Ir para…</option></select><div class="seg" role="group" aria-label="Vista"><button type="button" id="vTree" aria-pressed="true">Árvore</button><button type="button" id="vList" aria-pressed="false">Lista</button></div><label class="chk"><input type="checkbox" id="hlT" checked> Realçar ligação</label><label class="chk"><input type="checkbox" id="clT"> Ajuda de cores</label><label class="chk" title="Realça quem ainda não tem nome, data ou local de nascimento"><input type="checkbox" id="incT"> Só incompletas</label><button id="zo" aria-label="Diminuir">−</button><button id="zi" aria-label="Aumentar">+</button><button id="fit">Ajustar</button><button type="button" id="verT" aria-pressed="false" title="Reduz a árvore toda ao tamanho mínimo que ainda se lê; não aumenta ao subir">Ver árvore</button><button type="button" id="keys" aria-label="Atalhos de teclado" title="Atalhos de teclado (?)">?</button><button id="xall" hidden>Expandir tudo</button></div>
+<div class="clg" id="clg" hidden><span><i style="background:var(--pside)"></i><i style="background:var(--mside)"></i><b id="clgE">Pessoa central e cônjuge</b></span><span><i style="background:var(--kpais)"></i>Pais</span><span><i style="background:var(--kavos)"></i>Avós</span><span><i style="background:var(--kante)"></i>Bisavós e mais antigos</span><span><i style="background:var(--kfilhos)"></i>Filhos</span><span><i style="background:var(--knetos)"></i>Netos</span><span><i style="background:var(--kirm)"></i>Irmãos</span><span><i style="background:var(--ksob)"></i>Sobrinhos</span><span><i style="background:var(--ktios)"></i>Tios e tios-avós</span><span><i style="background:var(--kprimos)"></i>Primos</span><span><i style="background:var(--kafp)"></i>Cunhados, genros e noras</span><span><i style="background:var(--kafim)"></i>Outros por casamento</span></div>
+<div class="tw"><div id="wrap"><div id="sizer"><div id="stage"><svg id="lines" aria-hidden="true"></svg></div></div></div><div id="mini" aria-hidden="true"></div><label class="ego"><span class="vh">Ver como</span><select id="egoSel"></select></label></div>
+<div id="list" hidden></div>
+</section>
+<aside id="info" aria-live="polite"></aside>
+</div></main>
+
+<section class="band todo xp" id="p-tl" role="tabpanel" aria-labelledby="t-tl" hidden><div class="in">
+<h2>Linha do tempo</h2>
+<p>Nascimentos, casamentos e falecimentos com data conhecida. Carrega num nome para ver a ficha.</p>
+<div class="tlwrap"><div id="tl"></div><aside id="tlinfo" class="empty" aria-live="polite" aria-label="Ficha"><p class="tlph">Carrega num nome para ver a ficha aqui.</p></aside></div>
+</div></section>
+<section class="band todo xp" id="p-bd" role="tabpanel" aria-labelledby="t-bd" hidden><div class="in">
+<h2>Aniversários</h2>
+<p>Os aniversários conhecidos, mês a mês. As idades são as que cada pessoa faz este ano.</p>
+<label class="chk"><input type="checkbox" id="bdVivos"> Só vivos</label>
+<div id="bday" class="bday" aria-label="Próximos aniversários"></div>
+<div class="months" id="bdm"></div>
+</div></section>
+<section class="band todo xp" id="p-of" role="tabpanel" aria-labelledby="t-of" hidden><div class="in">
+<section class="sn" aria-labelledby="of-h"><h2 id="of-h">Ofícios</h2><p>As pessoas da árvore agrupadas pelo ofício. Os ofícios antigos vêm dos registos paroquiais e civis, com os anos em que aparecem. Carrega num nome para o ver na árvore.</p>
+<div class="of-g" id="of"></div></section>
+</div></section>
+<section class="band todo xp" id="p-tr" role="tabpanel" aria-labelledby="t-tr" hidden><div class="in">
+<h2>Curiosidades</h2>
+<p>Factos curiosos calculados a partir da árvore. Mudam sozinhos quando se acrescentam dados.</p>
+<div class="trivia" id="tr"></div>
+</div></section>
+<section class="band todo xp" id="p-ap" role="tabpanel" aria-labelledby="t-ap" hidden><div class="in">
+<section class="sn" aria-labelledby="sn-h"><h2 id="sn-h">Apelidos por ramo</h2><p>Quantas pessoas da árvore têm cada apelido, e quem é a primeira e a última a tê-lo, por data de nascimento ou, sem data, pela geração. Grafias diferentes do mesmo apelido contam em separado, como estão escritas. Carrega num nome para o ver na árvore.</p><div class="sn-g" id="sn"></div></section>
+</div></section>
+<!--ADM--><section class="band todo xp" id="p-adm" role="tabpanel" aria-labelledby="t-adm" hidden><div class="in">
+<h2>Configurações</h2>
+<h3>Título</h3>
+<p>O título que aparece no topo da página e no separador do browser. Deixa vazio para voltar ao de origem.</p>
+<form class="cfgt" id="cfgT"><input id="cfgTi" type="text" maxlength="120" aria-label="Título do site" autocomplete="off"><button type="submit" class="mk">Guardar título</button><span id="cfgTs" role="status"></span></form>
+<h3 style="margin-top:28px">Acessos</h3>
+<p>Quem pode entrar no site e o que cada pessoa pode ver ou fazer. Só tu vês esta página. As alterações valem a partir do próximo carregamento da página dessa pessoa.</p>
+<div class="adm" id="adm"><p>A carregar…</p></div>
+<h3 style="margin-top:28px">Links partilhados</h3>
+<p>Todos os links criados por qualquer pessoa. Revogar um link faz com que deixe de funcionar logo.</p>
+<div id="adml"><p>A carregar…</p></div>
+<p class="hint">Para dar ou retirar a entrada no site a um email, pede ao assistente de IA ou muda a regra da aplicação no Cloudflare Zero Trust.</p>
+</div></section><!--/ADM-->
+<section class="band todo xp" id="p-map" role="tabpanel" aria-labelledby="t-map" hidden><div class="in">
+<section class="sn" aria-labelledby="map-h"><h2 id="map-h">Mapas</h2><p>Onde nasceram as pessoas da árvore. No mapa de Portugal, cada círculo é uma zona (concelhos vizinhos juntos) com o número de pessoas; as zonas com mais de 5 pessoas têm um mapa mais perto, com um círculo por lugar. Carrega numa zona para ir ao mapa dela, ou num nome para o ver na árvore.</p>
+<div id="mapsf" class="map-f"></div><div id="maps"></div></section>
+</div></section>
+<section class="band todo" id="p-cont" role="tabpanel" aria-labelledby="t-cont" hidden><div class="in">
+<h2>O que falta saber</h2>
+<p>Carrega num nome para o ver na árvore.</p>
+<div class="gaps" id="gaps"></div>
+<h2>Guardar e partilhar</h2>
+<div class="keep"><button type="button" class="mk2" id="ged">Exportar GEDCOM…</button></div>
+<p class="hint">Em Exportar escolhes os ramos a pôr no ficheiro GEDCOM.</p>
+<div id="shares"><h3>Links partilhados</h3><div id="shl"><p>A carregar…</p></div></div>
+<!--PRIV--><h2 style="margin-top:36px">Próximos passos da pesquisa</h2>
+<div class="steps">
+<div><h3>Perguntar à família</h3><p>Datas e freguesias dos avós, os nomes que faltam e onde nasceu cada pessoa. Os mais velhos lembram-se de alcunhas, ofícios e histórias que nenhum registo tem.</p></div>
+<div><h3>Pedir certidões</h3><p>As certidões de nascimento dos pais e dos avós indicam os pais e os avós de cada um. Pedem-se no <a href="https://civil.justica.gov.pt">Civil Online</a> ou numa Conservatória.</p></div>
+<div><h3>Recuar nos arquivos</h3><p>Registos com mais de 100 anos: os arquivos distritais (<a href="https://digitarq.arquivos.pt">digitarq</a>) e o <a href="https://www.familysearch.org">FamilySearch</a>.</p></div>
+<div><h3>Enviar à IA</h3><p>Fotografias de certidões ou páginas de livros paroquiais: transcrição, leitura de caligrafia antiga e o próximo registo a procurar.</p></div>
+</div>
+<!--/PRIV--><footer><p>Os apelidos marcados como prováveis são hipóteses pela convenção portuguesa (apelidos da mãe primeiro, do pai no fim) e devem ser confirmados.</p></footer>
+</div></section>
+<section class="band todo xp" id="p-ex" role="tabpanel" aria-labelledby="t-ex" hidden><div class="in">
+<h2>Exportar</h2>
+<p>Escolhe os ramos a pôr no ficheiro GEDCOM, a partir da pessoa que estás a ver. Cada ramo que marcas abre os ramos das pessoas que acrescenta. O ficheiro leva nomes, datas, locais e notas, nunca emails nem moradas.</p>
+<p id="exroot"></p>
+<ul class="ext" id="ex"></ul>
+<div class="keep"><button type="button" class="mk" id="exgo">Exportar GEDCOM</button><button type="button" class="mk2" id="exprt">Imprimir ou guardar em PDF</button><button type="button" class="mk2" id="exclr">Só esta pessoa</button></div>
+<p class="hint">Para PDF, escolhe "Guardar como PDF" na janela de impressão. O PDF leva os mesmos dados que o GEDCOM, também sem emails nem moradas. O ficheiro GEDCOM abre no FamilySearch, MyHeritage, Ancestry e noutros programas de genealogia.</p>
+<h2 style="margin-top:36px">Imprimir a árvore</h2>
+<p>A árvore toda numa folha A0 (119 × 84 cm), ao alto ou ao baixo conforme couber melhor. Para PDF, escolhe "Guardar como PDF" na janela de impressão.</p>
+<div class="keep prtopt"><label>Cores <select id="prtCor"><option value="lado">Os dois lados da família (verde e castanho)</option><option value="lig">Pela ligação a quem está a ver (como a Ajuda de cores)</option><option value="pb">Preto e branco</option></select></label>
+<button type="button" class="mk" id="prt">Imprimir a árvore toda (A0)</button></div>
+</div></section>
+<dialog id="dlg" aria-labelledby="dlgt"><div class="dh"><h2 id="dlgt"></h2><button type="button" id="dlgx" aria-label="Fechar">×</button></div><div id="dlgb"></div></dialog>
+
+<div id="prx" hidden></div>
+<script src="./app.js"></script>
+</body>
+</html>

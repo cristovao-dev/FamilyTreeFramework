@@ -1,0 +1,42 @@
+{
+  "Barcelos": {
+    "lat": 41.531,
+    "lon": -8.619,
+    "concelho": "Barcelos"
+  },
+  "Braga": {
+    "lat": 41.551,
+    "lon": -8.428,
+    "concelho": "Braga"
+  },
+  "Estremoz": {
+    "lat": 38.843,
+    "lon": -7.587,
+    "concelho": "Estremoz"
+  },
+  "Évora": {
+    "lat": 38.571,
+    "lon": -7.909,
+    "concelho": "Évora"
+  },
+  "Guimarães": {
+    "lat": 41.442,
+    "lon": -8.296,
+    "concelho": "Guimarães"
+  },
+  "Lisboa": {
+    "lat": 38.708,
+    "lon": -9.137,
+    "concelho": "Lisboa"
+  },
+  "Sintra": {
+    "lat": 38.836,
+    "lon": -9.352,
+    "concelho": "Sintra"
+  },
+  "Vila Verde": {
+    "lat": 41.649,
+    "lon": -8.436,
+    "concelho": "Vila Verde"
+  }
+}

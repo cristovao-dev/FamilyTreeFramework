@@ -1,0 +1,24 @@
+{
+  "name": "familytree-framework",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-page.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test --test-concurrency=1 'tests/*.test.mjs'",
+    "test:unit": "npm run build && node --test --test-concurrency=1 tests/data.test.mjs tests/worker.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "build:pages": "node scripts/build-page.mjs && node scripts/build-pages.mjs"
+  },
+  "dependencies": {
+    "hono": "^5.0.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "esbuild": "^0.28.2",
+    "playwright": "1.63.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.176.0"
+  }
+}
