@@ -33,6 +33,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:pages
+        env:
+          SITE_CODE: ${{ secrets.SITE_CODE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/site
