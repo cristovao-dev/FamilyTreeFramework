@@ -76,8 +76,8 @@ describe('página aberta diretamente (dist/preview.html)', () => {
     assert.deepEqual(overlaps, []);
   });
 
-  test('sem login: sem edição, partilha nem separador Acessos', async () => {
-    assert.ok(!(await tabs(p)).includes('Acessos'));
+  test('sem login: sem edição, partilha nem separador Configurações', async () => {
+    assert.ok(!(await tabs(p)).includes('Configurações'));
     const t = await card(p, 'car');
     assert.ok(!t.includes('Editar dados'));
     assert.ok(!t.includes('Partilhar este ramo'));
@@ -240,9 +240,9 @@ describe('com login', () => {
     }
   });
 
-  test('administrador: separador Acessos, moradas, emails e profissões', async () => {
+  test('administrador: separador Configurações, moradas, emails e profissões', async () => {
     const p = await open(ADMIN);
-    assert.ok((await tabs(p)).includes('Acessos'));
+    assert.ok((await tabs(p)).includes('Configurações'));
     const t = await card(p, 'ana');
     assert.equal(field(t, 'Morada'), FIXTURE.moradas.ana);
     assert.equal(field(t, 'Profissão'), FIXTURE.profissoes.ana);
@@ -250,15 +250,29 @@ describe('com login', () => {
     await p.click('#info [data-ed]');
     assert.equal(await p.locator('#edf [name=pf]').count(), 1);
     await p.keyboard.press('Escape');
-    await p.getByRole('tab', { name: 'Acessos' }).click();
+    await p.getByRole('tab', { name: 'Configurações' }).click();
     await p.waitForSelector('#adm tbody tr');
     assert.equal(await p.locator('#adm tbody tr').count(), FIXTURE.comAcesso.length);
+    // Título do site: muda já na página e fica guardado; vazio volta ao de origem
+    const orig = await p.locator('header h1').innerText();
+    await p.fill('#cfgTi', 'Família de Teste');
+    await p.click('#cfgT button');
+    await p.waitForFunction(() => document.getElementById('cfgTs').textContent === 'Guardado.');
+    assert.equal(await p.locator('header h1').innerText(), 'Família de Teste');
+    assert.equal(await p.title(), 'Família de Teste');
+    await p.reload(); await p.waitForSelector('#stage .p');
+    assert.equal(await p.locator('header h1').innerText(), 'Família de Teste');
+    await p.getByRole('tab', { name: 'Configurações' }).click();
+    await p.fill('#cfgTi', '');
+    await p.click('#cfgT button');
+    await p.waitForFunction(() => document.getElementById('cfgTs').textContent === 'Guardado.');
+    assert.equal(await p.locator('header h1').innerText(), orig);
     await done(p);
   });
 
-  test('utilizador normal: sem Acessos, moradas nem profissões', async () => {
+  test('utilizador normal: sem Configurações, moradas nem profissões', async () => {
     const p = await open(USER);
-    assert.ok(!(await tabs(p)).includes('Acessos'));
+    assert.ok(!(await tabs(p)).includes('Configurações'));
     const t = await card(p, 'ana');
     assert.equal(field(t, 'Morada'), null);
     assert.equal(field(t, 'Profissão'), null);
@@ -299,7 +313,7 @@ describe('com login', () => {
 
     const q = await open(null, link.replace(/^https?:\/\/[^/]+/, ''));
     assert.equal(await q.locator('#stage .p').count(), down);
-    assert.ok(!(await tabs(q)).includes('Acessos'));
+    assert.ok(!(await tabs(q)).includes('Configurações'));
     await done(q);
   });
 

@@ -5,6 +5,10 @@ export const getAcl = async (kv: KVNamespace): Promise<Acl> => (await kv.get<Acl
 export const putAcl = (kv: KVNamespace, acl: Acl) => kv.put('acl', JSON.stringify(acl));
 export const getEdits = async (kv: KVNamespace): Promise<Edits> => (await kv.get<Edits>('edits', 'json')) || {};
 export const putEdits = (kv: KVNamespace, edits: Edits) => kv.put('edits', JSON.stringify(edits));
+/** Configurações do site, mudadas pelo administrador (por agora, só o título). */
+export type Config = { titulo?: string };
+export const getConfig = async (kv: KVNamespace): Promise<Config> => (await kv.get<Config>('config', 'json')) || {};
+export const putConfig = (kv: KVNamespace, cfg: Config) => kv.put('config', JSON.stringify(cfg));
 export const getShare = (kv: KVNamespace, t: string) => kv.get<Share>('share:' + t, 'json');
 
 /** Acrescenta uma entrada ao registo de alterações (fica com as últimas 500). */

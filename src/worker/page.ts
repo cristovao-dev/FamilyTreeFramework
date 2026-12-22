@@ -40,6 +40,16 @@ export function filterTree(ids: Iterable<string>): Tree {
   };
 }
 
+/** O título de origem, quando o administrador não escolheu outro. */
+export const TITULO0: string = (TREE.config?.titulo as string | undefined) || (PAGE.match(/<title>([^<]*)<\/title>/) || [])[1] || '';
+const escHtml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+/** Troca o título da página (<title> e o <h1> do topo) pelo que o administrador escolheu. */
+export function withTitle(page: string, titulo?: string) {
+  if (!titulo) return page;
+  const t = escHtml(titulo);
+  return page.replace(/<title>[^<]*<\/title>/, () => '<title>' + t + '</title>').replace(/<h1([^>]*)>[^<]*<\/h1>/, (_m, a: string) => '<h1' + a + '>' + t + '</h1>');
+}
+
 /** Preenche todos os marcadores numa só passagem (o que se injeta nunca é relido). */
 function fill(page: string, values: Record<MarkerKey, string>) {
   return page.replace(MARKER_RE, (_m, k: MarkerKey) => values[k]);
@@ -47,10 +57,10 @@ function fill(page: string, values: Record<MarkerKey, string>) {
 const strip = (page: string, block: 'ADM' | 'PRIV') => page.replace(new RegExp(`<!--${block}-->[\\s\\S]*?<!--/${block}-->`, 'g'), '');
 
 /** Página de quem tem login. */
-export function renderMain(edits: Edits, who: string, pm: Perms) {
-  const page = pm.admin ? PAGE : strip(PAGE, 'ADM');
+export function renderMain(edits: Edits, who: string, pm: Perms, titulo?: string) {
+  const page = withTitle(pm.admin ? PAGE : strip(PAGE, 'ADM'), titulo);
   return fill(page, {
-    TREE: safe(TREE),
+    TREE: safe(titulo ? { ...TREE, config: { ...TREE.config, titulo } } : TREE),
     API: 'true',
     SHARE: 'null',
     WHO: safe(who),
@@ -62,12 +72,12 @@ export function renderMain(edits: Edits, who: string, pm: Perms) {
 }
 
 /** Página de um link partilhado: só as pessoas do link, sem nada privado. */
-export function renderShared(edits: Edits, share: { t: string; label: string; ids: string[]; exp: string | null }) {
+export function renderShared(edits: Edits, share: { t: string; label: string; ids: string[]; exp: string | null }, titulo?: string) {
   const mine: Edits = {};
   for (const id of share.ids) if (edits[id]) mine[id] = edits[id];
-  const page = strip(strip(PAGE, 'ADM'), 'PRIV').replace(/<select id="egoSel">[\s\S]*?<\/select>/, '<select id="egoSel"></select>');
+  const page = withTitle(strip(strip(PAGE, 'ADM'), 'PRIV'), titulo).replace(/<select id="egoSel">[\s\S]*?<\/select>/, '<select id="egoSel"></select>');
   return fill(page, {
-    TREE: safe(filterTree(share.ids)),
+    TREE: safe(titulo ? { ...filterTree(share.ids), config: { ...TREE.config, titulo } } : filterTree(share.ids)),
     API: 'false',
     SHARE: safe({ t: share.t, label: share.label, root: share.ids[0], exp: share.exp }),
     WHO: '""',

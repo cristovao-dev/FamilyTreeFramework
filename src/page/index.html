@@ -18,7 +18,7 @@
 <div class="ego"><label for="egoSel">Ver como</label><select id="egoSel"></select></div>
 <div class="meter"><div class="bar"><i id="prog"></i></div><span id="progt"></span></div>
 <p class="acct" id="acct"></p>
-<nav class="tabs" role="tablist" aria-label="Secções"><button type="button" role="tab" id="t-arvore" aria-controls="p-arvore" aria-selected="true">Árvore genealógica</button><button type="button" role="tab" id="t-tl" aria-controls="p-tl" aria-selected="false" tabindex="-1">Linha do tempo</button><button type="button" role="tab" id="t-bd" aria-controls="p-bd" aria-selected="false" tabindex="-1">Aniversários</button><button type="button" role="tab" id="t-ap" aria-controls="p-ap" aria-selected="false" tabindex="-1">Apelidos</button><button type="button" role="tab" id="t-of" aria-controls="p-of" aria-selected="false" tabindex="-1">Ofícios</button><button type="button" role="tab" id="t-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Curiosidades</button><button type="button" role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Mapas</button><button type="button" role="tab" id="t-cont" aria-controls="p-cont" aria-selected="false" tabindex="-1">Continuar</button><button type="button" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false" tabindex="-1">Exportar</button><!--ADM--><button type="button" role="tab" id="t-adm" aria-controls="p-adm" aria-selected="false" tabindex="-1">Acessos</button><!--/ADM--></nav>
+<nav class="tabs" role="tablist" aria-label="Secções"><button type="button" role="tab" id="t-arvore" aria-controls="p-arvore" aria-selected="true">Árvore genealógica</button><button type="button" role="tab" id="t-tl" aria-controls="p-tl" aria-selected="false" tabindex="-1">Linha do tempo</button><button type="button" role="tab" id="t-bd" aria-controls="p-bd" aria-selected="false" tabindex="-1">Aniversários</button><button type="button" role="tab" id="t-ap" aria-controls="p-ap" aria-selected="false" tabindex="-1">Apelidos</button><button type="button" role="tab" id="t-of" aria-controls="p-of" aria-selected="false" tabindex="-1">Ofícios</button><button type="button" role="tab" id="t-tr" aria-controls="p-tr" aria-selected="false" tabindex="-1">Curiosidades</button><button type="button" role="tab" id="t-map" aria-controls="p-map" aria-selected="false" tabindex="-1">Mapas</button><button type="button" role="tab" id="t-cont" aria-controls="p-cont" aria-selected="false" tabindex="-1">Continuar</button><button type="button" role="tab" id="t-ex" aria-controls="p-ex" aria-selected="false" tabindex="-1">Exportar</button><!--ADM--><button type="button" role="tab" id="t-adm" aria-controls="p-adm" aria-selected="false" tabindex="-1">Configurações</button><!--/ADM--></nav>
 </div></header>
 
 <main class="band" id="p-arvore" role="tabpanel" aria-labelledby="t-arvore"><div class="in layout">
@@ -57,7 +57,11 @@
 <section class="sn" aria-labelledby="sn-h"><h2 id="sn-h">Apelidos por ramo</h2><p>Quantas pessoas da árvore têm cada apelido, e quem é a primeira e a última a tê-lo, por data de nascimento ou, sem data, pela geração. Grafias diferentes do mesmo apelido contam em separado, como estão escritas. Carrega num nome para o ver na árvore.</p><div class="sn-g" id="sn"></div></section>
 </div></section>
 <!--ADM--><section class="band todo xp" id="p-adm" role="tabpanel" aria-labelledby="t-adm" hidden><div class="in">
-<h2>Acessos</h2>
+<h2>Configurações</h2>
+<h3>Título</h3>
+<p>O título que aparece no topo da página e no separador do browser. Deixa vazio para voltar ao de origem.</p>
+<form class="cfgt" id="cfgT"><input id="cfgTi" type="text" maxlength="120" aria-label="Título do site" autocomplete="off"><button type="submit" class="mk">Guardar título</button><span id="cfgTs" role="status"></span></form>
+<h3 style="margin-top:28px">Acessos</h3>
 <p>Quem pode entrar no site e o que cada pessoa pode ver ou fazer. Só tu vês esta página. As alterações valem a partir do próximo carregamento da página dessa pessoa.</p>
 <div class="adm" id="adm"><p>A carregar…</p></div>
 <h3 style="margin-top:28px">Links partilhados</h3>

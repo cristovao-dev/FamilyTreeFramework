@@ -4,9 +4,9 @@ import type { MiddlewareHandler } from 'hono';
 import { who } from './auth';
 import { ADMIN, COM_ACESSO, DATE, FIELDS, FOTO_TYPES, ID, MAX_FOTO, ORIGIN, PESSOAS, TOKEN, TTL } from './config';
 import { BASE_HEADERS, html, json, readJson, txt } from './http';
-import { exists, renderMain, renderShared } from './page';
+import { TITULO0, exists, renderMain, renderShared } from './page';
 import { permsOf } from './perms';
-import { appendLog, expired, getAcl, getEdits, getShare, putAcl, putEdits, randomToken } from './store';
+import { appendLog, expired, getAcl, getConfig, getEdits, getShare, putAcl, putConfig, putEdits, randomToken } from './store';
 import { PERMS } from './types';
 import type { AppEnv, Perm } from './types';
 
@@ -44,7 +44,7 @@ const sharedLink: MiddlewareHandler<AppEnv> = async c => {
   if (expired(s)) return txt('Este link expirou.', 410);
   if (parts[2] === 'foto' && parts[3]) return s.ids.includes(parts[3]) ? photo(c.env.DATA, parts[3]) : txt('Não encontrado.', 404);
   if (parts.length > 2) return txt('Não encontrado.', 404);
-  return html(renderShared(await getEdits(c.env.DATA), { t, label: s.label, ids: s.ids, exp: s.exp || null }));
+  return html(renderShared(await getEdits(c.env.DATA), { t, label: s.label, ids: s.ids, exp: s.exp || null }, (await getConfig(c.env.DATA)).titulo));
 };
 app.all('/p', sharedLink);
 app.all('/p/*', sharedLink);
@@ -65,7 +65,7 @@ app.use('*', async (c, next) => {
   await next();
 });
 
-app.get('/', async c => html(renderMain(await getEdits(c.env.DATA), c.var.email, c.var.pm)));
+app.get('/', async c => html(renderMain(await getEdits(c.env.DATA), c.var.email, c.var.pm, (await getConfig(c.env.DATA)).titulo)));
 
 app.all('/sair', () => Response.redirect(ORIGIN + '/cdn-cgi/access/logout', 302));
 app.all('/entrar', () => Response.redirect(ORIGIN + '/', 302));
@@ -103,6 +103,22 @@ app.all('/api/admin', async c => {
   await putAcl(c.env.DATA, { ...acl, [e]: cur });
   await appendLog(c.env.DATA, { acl: e, perm: b.perm, on: b.on, by: email, at: now() });
   return json({ ok: true, p: permsOf({ ...acl, [e]: cur }, e) });
+});
+
+// Configurações do site (só o administrador): o título. Um título vazio volta ao de origem.
+app.all('/api/config', async c => {
+  if (!c.var.pm.admin) return txt('Sem permissão.', 403);
+  if (c.req.method === 'GET') return json(await getConfig(c.env.DATA));
+  if (c.req.method !== 'POST') return txt('Método não permitido.', 405);
+  const b = await readJson(c.req.raw);
+  if (!b || typeof b.titulo !== 'string') return txt('Pedido inválido.', 400);
+  const titulo = b.titulo.replace(/\s+/g, ' ').trim();
+  if (titulo.length > 120) return txt('Título demasiado comprido (máximo 120 caracteres).', 400);
+  const cfg = { ...(await getConfig(c.env.DATA)) };
+  if (titulo) cfg.titulo = titulo; else delete cfg.titulo;
+  await putConfig(c.env.DATA, cfg);
+  await appendLog(c.env.DATA, { config: 'titulo', titulo, by: c.var.email, at: new Date().toISOString() });
+  return json({ ok: true, ...cfg, efetivo: cfg.titulo || TITULO0 });
 });
 
 // Permissões para o resto da API

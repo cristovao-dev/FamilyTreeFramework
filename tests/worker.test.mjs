@@ -255,6 +255,26 @@ describe('links partilhados', () => {
   });
 });
 
+describe('configurações (administrador)', () => {
+  const set = (email, titulo) => as(email, '/api/config', { method: 'POST', json: { titulo } });
+  test('só o administrador muda o título', async () => {
+    assert.equal((await as(USER, '/api/config')).status, 403);
+    assert.equal((await set(USER, 'X')).status, 403);
+  });
+  test('o título vai para a página de todos, escapado, e vazio volta ao de origem', async () => {
+    const orig = (await page(USER)).match(/<title>([^<]*)<\/title>/)[1];
+    assert.equal((await set(ADMIN, '  Família <b>Teste</b>  ')).status, 200);
+    assert.deepEqual(await (await as(ADMIN, '/api/config')).json(), { titulo: 'Família <b>Teste</b>' });
+    const h = await page(USER);
+    assert.match(h, /<title>Família &lt;b&gt;Teste&lt;\/b&gt;<\/title>/);
+    assert.match(h, /<h1[^>]*>Família &lt;b&gt;Teste&lt;\/b&gt;<\/h1>/);
+    assert.equal((await set(ADMIN, 'x'.repeat(121))).status, 400);
+    assert.equal((await as(ADMIN, '/api/config', { method: 'POST', json: { titulo: 3 } })).status, 400);
+    assert.equal((await set(ADMIN, '')).status, 200);
+    assert.equal((await page(USER)).match(/<title>([^<]*)<\/title>/)[1], orig);
+  });
+});
+
 describe('acessos (administrador)', () => {
   const set = (email, body) => as(email, '/api/admin', { method: 'POST', json: body });
 
