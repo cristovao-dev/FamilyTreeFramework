@@ -5,7 +5,9 @@ preencheres com a tua família — à mão ou com a ajuda de um agente de IA (Cl
 Code, Codex, Copilot…), que pesquisa nos arquivos, lê registos antigos e vai
 acrescentando pessoas com as fontes.
 
-<!--VIDEO-->
+[![Demonstração: a árvore, a ficha de uma pessoa, "Ver como", linha do tempo, mapas, aniversários e o trabalho com IA](docs/media/demo.gif)](docs/media/demo.mp4)
+
+*Demonstração com a família fictícia de exemplo. [Ver o vídeo com som (MP4)](docs/media/demo.mp4). Feita com [/brag](https://github.com/latent-spaces/brag).*
 
 O repositório vem com uma **árvore de exemplo** (a família fictícia da Ana e do
 Rui). Todas as pessoas, datas e notas do exemplo são inventadas.
