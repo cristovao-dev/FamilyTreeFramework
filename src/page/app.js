@@ -751,11 +751,22 @@ function relayout(){const vis=people.filter(p=>!HID.has(p.id));vis.forEach(p=>p.
 // --- collapse branches
 /** Pais, avós, … de id (só pessoas da árvore). */
 function ancOf(id){const A=new Set(),q=[id];while(q.length){const x=q.shift();for(const p of par[x]||[])if(byId[p]&&!A.has(p)){A.add(p);q.push(p)}}return[...A]}
-/** Quem fica escondido com "Esconder ascendentes": os ascendentes e os ramos que só deles descem (tios, primos…). Ficam id, os irmãos e as famílias de cada um. */
+/** Quem fica escondido com "Esconder ascendentes": os ascendentes e os ramos que só deles descem (tios, primos…), e também os
+ *  ramos ao lado que só se ligam a id através deles (famílias dos cônjuges dos tios, irmãos sem pais na árvore…).
+ *  Ficam id, os irmãos e as famílias de cada um. */
 function upHidden(id){const H=new Set(),keep=new Set(branchOf(id));
  for(const p of par[id]||[])if(byId[p])childrenOf(p).forEach(k=>branchOf(k).forEach(y=>keep.add(y)));
- for(const a of ancOf(id)){H.add(a);branchOf(a).forEach(y=>H.add(y))}
- return[...H].filter(y=>!keep.has(y))}
+ // Os antepassados de quem fica (por exemplo, os da cunhada) também ficam, a não ser que sejam antepassados de id:
+ // com casamentos entre parentes, a mesma pessoa pode descender dos ascendentes escondidos e ser avó de quem fica.
+ const A=new Set(ancOf(id));for(const k of[...keep])for(const a of ancOf(k))if(!A.has(a))keep.add(a);
+ for(const a of A){H.add(a);branchOf(a).forEach(y=>H.add(y))}
+ const hid=new Set([...H].filter(y=>!keep.has(y)));
+ // Quem deixa de se ligar a id, aos irmãos ou às famílias deles (por pais, filhos, cônjuges ou irmãos) sem as pessoas escondidas também fica escondido.
+ const sb={};sibl.forEach(([x,y])=>{(sb[x]=sb[x]||[]).push(y);(sb[y]=sb[y]||[]).push(x)});
+ const nb=x=>[...(par[x]||[]),...childrenOf(x),...(sp[x]||[]),...(sb[x]||[])].filter(y=>byId[y]);
+ const reach=skip=>{const S=new Set([id,...keep]),q=[...S];while(q.length){const x=q.shift();for(const y of nb(x))if(!S.has(y)&&!skip.has(y)){S.add(y);q.push(y)}}return S};
+ const vis=reach(hid);for(const y of reach(new Set()))if(!vis.has(y))hid.add(y);
+ return[...hid]}
 function applyCol(){const all=new Set(),inner=new Set();
  for(const r of COL)for(const x of branchOf(r))if(x!==r){all.add(x);if(COL.has(x))inner.add(x)}
  for(const r of UP)for(const x of upHidden(r))all.add(x);

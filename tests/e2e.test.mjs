@@ -118,6 +118,21 @@ describe('página aberta diretamente (dist/preview.html)', () => {
     assert.equal(await p.locator('#stage .p.hid').count(), 0);
   });
 
+  test('esconder ascendentes esconde também os ramos ao lado que só se ligam por eles', async () => {
+    let n = 0;
+    for (const e of ['ana', 'rui']) {
+      await card(p, e);
+      await p.click(`[data-up=${e}]`);
+      const A = new Set(await p.evaluate(x => ancOf(x), e));
+      const hid = await p.evaluate(() => [...document.querySelectorAll('#stage .p.hid')].map(b => b.dataset.id));
+      // Irmãos dos ascendentes ligados só por "sibl" (sem pais na árvore) ficam escondidos.
+      for (const [a, b] of TREE.sibl) if (A.has(a) !== A.has(b)) { const o = A.has(a) ? b : a; if (o === e) continue; n++; assert.ok(hid.includes(o), o + ' escondido'); }
+      await p.click(`[data-up=${e}]`);
+    }
+    assert.ok(n > 0, 'há irmãos de ascendentes ligados só por sibl');
+    assert.equal(await p.locator('#stage .p.hid').count(), 0);
+  });
+
   test('com ascendentes e descendentes escondidos fica só o quadrado com Expandir, que repõe os dois', async () => {
     await card(p, 'ana');
     await p.click('[data-up=ana]');

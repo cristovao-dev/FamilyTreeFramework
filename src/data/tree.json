@@ -505,6 +505,19 @@
       "rel": "Marido da Rita",
       "ph": "Marido da Rita",
       "hint": "Nome por saber"
+    },
+    {
+      "id": "ire",
+      "r": 3,
+      "x": 9.5,
+      "s": "m",
+      "rel": "Tia-avó do Rui (irmã do avô Amadeu)",
+      "n": "Irene Morais Freitas",
+      "sh": "Irene Freitas",
+      "g": "f",
+      "b": "1936-04-02",
+      "pl": "Lisboa",
+      "note": "Irmã do Amadeu. Pessoa fictícia, para exemplo."
     }
   ],
   "couples": [
@@ -604,7 +617,12 @@
       ]
     ]
   ],
-  "sibl": [],
+  "sibl": [
+    [
+      "ama",
+      "ire"
+    ]
+  ],
   "cas": {
     "man|gra": "1954-06-12",
     "tia|hel": "1956-09-08",
