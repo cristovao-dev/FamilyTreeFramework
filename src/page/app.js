@@ -705,7 +705,7 @@ document.getElementById('prt').addEventListener('click',()=>{tab(tabs[0]);setVie
 const dlg=document.getElementById('dlg'),dlgB=document.getElementById('dlgb');
 function openDlg(title,body){document.getElementById('dlgt').textContent=title;dlgB.innerHTML=body;dlg.showModal()}
 document.getElementById('dlgx').addEventListener('click',()=>dlg.close());
-if(WHO)document.getElementById('acct').innerHTML='Entraste como <b>'+esc(WHO)+'</b> · <a href="/cdn-cgi/access/logout">Sair</a>';
+if(WHO)document.getElementById('acct').innerHTML=esc(WHO)+' · <a href="/cdn-cgi/access/logout">Sair</a>';
 if(SHARE){document.querySelector('header h1').textContent=SHARE.label;document.title=SHARE.label;document.getElementById('shares').remove();document.querySelector('header .in>p').textContent='Uma parte da árvore da família, partilhada por link. Escolhe quem és, carrega numa pessoa ou procura-a pelo nome para ver os detalhes.'+(SHARE.exp?' '+expTxt(SHARE.exp).replace('Expira','O link expira')+'.':'');
  egoSel.innerHTML=people.filter(p=>p.n).sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>'<option value="'+p.id+'">'+esc(p.sh)+'</option>').join('')}
 function api(path,opt){return fetch(path,Object.assign({credentials:'same-origin'},opt)).then(async r=>{if(!r.ok)throw new Error((await r.text())||r.status);return r.json()})}

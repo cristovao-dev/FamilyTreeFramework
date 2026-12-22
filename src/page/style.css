@@ -63,7 +63,8 @@ header.band{padding-bottom:0}
 .gaps .chips .who{border:1px solid var(--line);border-radius:16px;padding:4px 12px;text-decoration:none;font-weight:500;min-height:32px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .tools{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-.tools span{color:var(--mute);font-size:14px;margin-right:auto;flex:1 1 200px}
+/* A nota "Pessoa central" fica numa linha só dela; vazia, não ocupa espaço e a pesquisa encosta à esquerda. */
+.tools span{color:var(--mute);font-size:14px;flex:1 0 100%}.tools span:empty{display:none}
 button{font:inherit;color:inherit}
 .tools button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 12px;cursor:pointer}
 .tools button:focus-visible,.p:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -118,6 +119,8 @@ footer{color:var(--mute);font-size:14px}
 #res p{margin:0;padding:10px 14px;color:var(--mute)}
 .todo .in{max-width:1240px;margin:0 auto}
 .acct{margin:10px 0 0;font-size:14px;color:#cfe0d6}.acct a{color:#fff}
+/* Quem tem sessão iniciada e o Sair, no canto superior direito */
+@media(min-width:760px){header .in{position:relative}.acct{position:absolute;top:0;right:0;margin:0;text-align:right}header h1{padding-right:300px}}
 .tw{position:relative;min-width:0;max-width:100%}
 #mini{position:absolute;right:16px;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 4px 14px #0002;cursor:pointer;line-height:0;touch-action:none}
 @media(max-width:900px){#mini{display:none}}
