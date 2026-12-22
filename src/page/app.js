@@ -7,10 +7,13 @@ if(BRANCO){const B=/*BLANK*/null;for(const k in TREE)delete TREE[k];Object.assig
 // Edições feitas neste browser (modo aberto): a árvore inteira, guardada em localStorage.
 if(!API)try{const d=JSON.parse(localStorage.getItem('arvore-dados')||'null');if(d&&Array.isArray(d.people)&&d.config){for(const k in TREE)delete TREE[k];Object.assign(TREE,d)}}catch(err){}
 const BASE=JSON.parse(JSON.stringify(TREE));
+// Bloqueio da edição (modo aberto): se o build levar o hash de EDIT_CODE, só se edita depois de o código ser aceite neste separador.
+const EL=/*EDITLOCK*/null;
+const lockedNow=()=>{if(!EL)return false;try{return sessionStorage.getItem('arvore-edit')!=='1'}catch(err){return true}};
 const CONF=Object.assign({titulo:'Árvore genealógica',ficheiro:'arvore',egos:[],lados:{p:'Um lado',m:'O outro lado'},ramos:{p:'Um ramo',m:'O outro ramo'}},TREE.config||{});
 const people=TREE.people,couples=TREE.couples,sibl=TREE.sibl,CAS=TREE.cas,CASN=TREE.casn||{};
 const SHARE=/*SHARE*/null,WHO=/*WHO*/"",ME=/*ME*/"",EDITS=/*EDITS*/null||{},PERM=/*PERM*/null||{},CONTACT=/*CONTACT*/null||{};
-{const b=document.getElementById('tpl');if(b&&!API){b.hidden=false;b.textContent=BRANCO?'Carregar exemplo':'Limpar árvore';b.onclick=()=>{if(!confirm(BRANCO?'Voltar à família de exemplo? As alterações feitas neste browser perdem-se.':'Limpar a árvore e começar em branco? As alterações feitas neste browser perdem-se.'))return;try{localStorage.removeItem('arvore-dados');if(BRANCO)localStorage.removeItem('arvore-modelo');else localStorage.setItem('arvore-modelo','branco');sessionStorage.removeItem('arvore-sel');sessionStorage.removeItem('arvore-col:'+WHO)}catch(err){}location.hash='';location.reload()}}}
+{const b=document.getElementById('tpl');if(b&&!API){b.hidden=false;b.textContent=BRANCO?'Carregar exemplo':'Limpar árvore';b.onclick=()=>{if(lockedNow()){alert('Desbloqueia a edição primeiro.');return}if(!confirm(BRANCO?'Voltar à família de exemplo? As alterações feitas neste browser perdem-se.':'Limpar a árvore e começar em branco? As alterações feitas neste browser perdem-se.'))return;try{localStorage.removeItem('arvore-dados');if(BRANCO)localStorage.removeItem('arvore-modelo');else localStorage.setItem('arvore-modelo','branco');sessionStorage.removeItem('arvore-sel');sessionStorage.removeItem('arvore-col:'+WHO)}catch(err){}location.hash='';location.reload()}}}
 if(!PERM.admin){document.getElementById('t-adm')?.remove();document.getElementById('p-adm')?.remove()}
 people.forEach(p=>{const c=CONTACT[p.id];if(c&&c.pf)p.pf=c.pf});
 people.forEach(p=>{const e=EDITS[p.id];if(e)for(const k in e){if(k[0]==='_')continue;if(e[k]===''||e[k]===null)delete p[k];else p[k]=e[k]}});
@@ -847,7 +850,11 @@ function lask(title,fields,vals,run){
  document.getElementById('lfc').onclick=()=>dlg.close();
  document.getElementById('lf').onsubmit=e=>{e.preventDefault();const f=e.target,v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());
   try{const d=lcp(),sel=run(d,v);lsave(d,sel)}catch(err){document.getElementById('lfe').textContent=err.message}}}
-function localActs(id){if(!LOCAL)return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
+async function lcheck(c){const b=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+ const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c),'PBKDF2',false,['deriveBits']);
+ const h=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:b(EL.s),iterations:EL.n,hash:'SHA-256'},m,256)),e=b(EL.h);
+ return h.length===e.length&&h.every((v,i)=>v===e[i])}
+function localActs(id){if(!LOCAL||lockedNow())return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
  return B('edit','Editar')+B('child','Adicionar filho/a')+B('partner','Adicionar parceiro/a')+B('parent','Adicionar pai/mãe')+B('del','Remover')}
 if(LOCAL){
  const NEW=[['n','Nome completo','text',120],['g','Género','g'],['b','Data de nascimento (opcional)','date']];
@@ -855,10 +862,17 @@ if(LOCAL){
   if(a==='del'){if(!confirm('Remover '+nm+' da árvore? (Só neste browser.)'))return;const d=lcp();try{LOPS.remove(d,id)}catch(err){alert(err.message);return}lsave(d);return}
   if(a==='edit')lask('Editar '+nm,[...FLD,['g','Género','g']],p,(d,v)=>LOPS.edit(d,id,v));
   else lask({child:'Adicionar filho/a de ',partner:'Adicionar parceiro/a de ',parent:'Adicionar pai/mãe de '}[a]+nm,NEW,{},(d,v)=>LOPS[a](d,id,v))});
+ const lk=document.getElementById('elk');
+ if(lk&&EL){lk.hidden=false;lk.textContent=lockedNow()?'Desbloquear edição':'Bloquear edição';
+  lk.onclick=()=>{if(!lockedNow()){try{sessionStorage.removeItem('arvore-edit')}catch(err){}location.reload();return}
+   openDlg('Desbloquear edição','<form id="lu" class="edf"><label>Código de edição<input name="c" type="password" autocomplete="off" required></label><p class="err" id="lue" role="alert"></p><div class="row"><button type="submit" class="mk">Desbloquear</button><button type="button" class="mk2" id="luc">Cancelar</button></div></form>');
+   document.getElementById('luc').onclick=()=>dlg.close();
+   document.getElementById('lu').onsubmit=async e=>{e.preventDefault();const er=document.getElementById('lue');er.textContent='';
+    try{if(await lcheck(e.target.elements.c.value.trim())){try{sessionStorage.setItem('arvore-edit','1')}catch(err){}location.reload()}else er.textContent='Código errado.'}catch(err){er.textContent='Não foi possível verificar o código.'}}}}
  const x=document.getElementById('lexp'),i=document.getElementById('limp');
  if(x&&i){x.hidden=i.hidden=false;
   x.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BASE,null,2)],{type:'application/json'}));a.download=(CONF.ficheiro||'arvore')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-  i.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
+  i.onclick=()=>{if(lockedNow()){alert('Desbloqueia a edição primeiro.');return}const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
    f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());
     if(!d||!d.config||![d.people,d.couples].every(Array.isArray)||!d.cas||typeof d.cas!=='object'||!d.people.every(p=>p&&/^[a-z0-9_]{1,16}$/.test(p.id)&&typeof p.r==='number'&&typeof p.x==='number'))throw new Error('não é uma árvore exportada daqui');
     d.sibl=d.sibl||[];d.jump=d.jump||[];d.casn=d.casn||{};

@@ -15,7 +15,17 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist/site');
 fs.mkdirSync(out, { recursive: true });
-const preview = fs.readFileSync(path.join(root, 'dist/preview.html'), 'utf8');
+let preview = fs.readFileSync(path.join(root, 'dist/preview.html'), 'utf8');
+// Código de edição (opcional): a página leva só um hash (PBKDF2) e pede o código para desbloquear a edição.
+// É uma trava de conveniência no browser, não segurança: quem abre a página pode sempre ver os dados.
+const editCode = (process.env.EDIT_CODE || '').trim();
+if (editCode) {
+  const s = crypto.randomBytes(16), n = 300000;
+  const h = crypto.pbkdf2Sync(editCode, s, n, 32, 'sha256');
+  const tag = '/*EDITLOCK*/null';
+  if (preview.split(tag).length !== 2) { console.error('build-pages: marcador ' + tag + ' em falta'); process.exit(1); }
+  preview = preview.replace(tag, () => JSON.stringify({ s: s.toString('base64'), n, h: h.toString('base64') }));
+}
 const code = (process.env.SITE_CODE || '').trim();
 const ITER = 600000;
 
