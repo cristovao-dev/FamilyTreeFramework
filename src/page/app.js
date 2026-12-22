@@ -4,10 +4,13 @@ const API=/*API*/false;
 // Só no modo aberto (sem servidor): o botão "Limpar árvore" guarda neste browser a escolha da árvore em branco.
 const BRANCO=!API&&(()=>{try{return localStorage.getItem('arvore-modelo')==='branco'}catch(err){return false}})();
 if(BRANCO){const B=/*BLANK*/null;for(const k in TREE)delete TREE[k];Object.assign(TREE,B)}
+// Edições feitas neste browser (modo aberto): a árvore inteira, guardada em localStorage.
+if(!API)try{const d=JSON.parse(localStorage.getItem('arvore-dados')||'null');if(d&&Array.isArray(d.people)&&d.config){for(const k in TREE)delete TREE[k];Object.assign(TREE,d)}}catch(err){}
+const BASE=JSON.parse(JSON.stringify(TREE));
 const CONF=Object.assign({titulo:'Árvore genealógica',ficheiro:'arvore',egos:[],lados:{p:'Um lado',m:'O outro lado'},ramos:{p:'Um ramo',m:'O outro ramo'}},TREE.config||{});
 const people=TREE.people,couples=TREE.couples,sibl=TREE.sibl,CAS=TREE.cas,CASN=TREE.casn||{};
 const SHARE=/*SHARE*/null,WHO=/*WHO*/"",ME=/*ME*/"",EDITS=/*EDITS*/null||{},PERM=/*PERM*/null||{},CONTACT=/*CONTACT*/null||{};
-{const b=document.getElementById('tpl');if(b&&!API){b.hidden=false;b.textContent=BRANCO?'Carregar exemplo':'Limpar árvore';b.onclick=()=>{if(!confirm(BRANCO?'Voltar à família de exemplo?':'Limpar a árvore e começar em branco? Só muda neste browser.'))return;try{if(BRANCO)localStorage.removeItem('arvore-modelo');else localStorage.setItem('arvore-modelo','branco');sessionStorage.removeItem('arvore-sel');sessionStorage.removeItem('arvore-col:'+WHO)}catch(err){}location.hash='';location.reload()}}}
+{const b=document.getElementById('tpl');if(b&&!API){b.hidden=false;b.textContent=BRANCO?'Carregar exemplo':'Limpar árvore';b.onclick=()=>{if(!confirm(BRANCO?'Voltar à família de exemplo? As alterações feitas neste browser perdem-se.':'Limpar a árvore e começar em branco? As alterações feitas neste browser perdem-se.'))return;try{localStorage.removeItem('arvore-dados');if(BRANCO)localStorage.removeItem('arvore-modelo');else localStorage.setItem('arvore-modelo','branco');sessionStorage.removeItem('arvore-sel');sessionStorage.removeItem('arvore-col:'+WHO)}catch(err){}location.hash='';location.reload()}}}
 if(!PERM.admin){document.getElementById('t-adm')?.remove();document.getElementById('p-adm')?.remove()}
 people.forEach(p=>{const c=CONTACT[p.id];if(c&&c.pf)p.pf=c.pf});
 people.forEach(p=>{const e=EDITS[p.id];if(e)for(const k in e){if(k[0]==='_')continue;if(e[k]===''||e[k]===null)delete p[k];else p[k]=e[k]}});
@@ -239,7 +242,7 @@ const incomplete=p=>missing(p).some(x=>x[1]);
 function card(id,tl){
  const p=byId[id];
  const par=parentsOf(id),kids=childrenOf(id);
- let h='<div class="hd">'+(p.foto?'<img class="bigph" src="'+fotoURL(p)+'" alt="Fotografia de '+esc(p.n||p.ph)+'">':'')+'<p class="rel">'+esc(R[id])+'</p><h2>'+esc(p.n||p.ph)+'</h2><div class="acts">'+(tl?'<button type="button" class="mk" data-go="'+id+'">Ver na árvore</button><button type="button" class="mk2" data-tlx>Fechar</button>':(id===ego?'<p class="central">Pessoa central da árvore</p>':p.n?'<button type="button" class="mk" data-mk="'+id+'">Tornar central</button>':'')+(API&&!SHARE?(PERM.editar?'<button type="button" class="mk2" data-ed="'+id+'">Editar dados</button>':'')+(p.n&&PERM.partilhar?'<button type="button" class="mk2" data-sh="'+id+'">Partilhar este ramo</button>':''):'')+(ancOf(id).length?'<button type="button" class="mk2" data-up="'+id+'">'+(UP.has(id)?'Mostrar ascendentes':'Esconder ascendentes')+'</button>':'')+(childrenOf(id).length?'<button type="button" class="mk2" data-col="'+id+'">'+(COL.has(id)?'Mostrar descendentes':'Esconder descendentes')+'</button>':''))+'</div></div><div><dl>';
+ let h='<div class="hd">'+(p.foto?'<img class="bigph" src="'+fotoURL(p)+'" alt="Fotografia de '+esc(p.n||p.ph)+'">':'')+'<p class="rel">'+esc(R[id])+'</p><h2>'+esc(p.n||p.ph)+'</h2><div class="acts">'+(tl?'<button type="button" class="mk" data-go="'+id+'">Ver na árvore</button><button type="button" class="mk2" data-tlx>Fechar</button>':(id===ego?'<p class="central">Pessoa central da árvore</p>':p.n?'<button type="button" class="mk" data-mk="'+id+'">Tornar central</button>':'')+(API&&!SHARE?(PERM.editar?'<button type="button" class="mk2" data-ed="'+id+'">Editar dados</button>':'')+(p.n&&PERM.partilhar?'<button type="button" class="mk2" data-sh="'+id+'">Partilhar este ramo</button>':''):'')+localActs(id)+(ancOf(id).length?'<button type="button" class="mk2" data-up="'+id+'">'+(UP.has(id)?'Mostrar ascendentes':'Esconder ascendentes')+'</button>':'')+(childrenOf(id).length?'<button type="button" class="mk2" data-col="'+id+'">'+(COL.has(id)?'Mostrar descendentes':'Esconder descendentes')+'</button>':''))+'</div></div><div><dl>';
  if(p.alc)h+='<dt>Conhecido por</dt><dd>'+esc(p.alc)+'</dd>';
  if(p.n){h+='<dt>Nascimento</dt><dd>'+(p.ca?'Entre '+esc(p.ca.replace(/^entre /,''))+' (pela idade no casamento)':p.bd?esc(p.bd)+' (ano por saber)':p.b?fmt(p.b)+(pd(p.b).y>=1945?' ('+age(p.b)+' anos)':''):'Por saber')+'</dd><dt>Local</dt><dd>'+esc(p.pl||'Por saber')+'</dd>'+(p.bh?'<dt>Hora</dt><dd>'+esc(p.bh)+'</dd>':'')+(p.bap?'<dt>Batismo</dt><dd>'+fmt(p.bap)+(p.bapl?', '+esc(p.bapl):'')+'</dd>':'')+(p.pad?'<dt>Padrinhos</dt><dd>'+linkify(p.pad,id)+'</dd>':'')+(p.pf?'<dt>Profissão</dt><dd>'+esc(p.pf)+'</dd>':'')+(p.ofi?'<dt>Ofício nos registos</dt><dd>'+p.ofi.map(esc).join('<br>')+'</dd>':'')+(p.res?'<dt>Residência</dt><dd>'+esc(p.res)+'</dd>':'')+(p.esc!==undefined?'<dt>Sabia escrever</dt><dd>'+(p.esc?'Sim (assinou)':'Não')+'</dd>':'')}
  else{h+='<dt>Dados</dt><dd>Por preencher</dd>';if(p.hint)h+='<dt>Apelido provável</dt><dd>'+esc(p.hint)+'</dd>'}
@@ -806,6 +809,60 @@ function shareForm(id){const p=byId[id];let ids=branchOf(id);
    document.getElementById('shr').innerHTML='<label>Link para partilhar<input readonly value="'+url+'" id="shu"></label><p class="hint">'+expTxt(r.exp)+'.</p><button type="button" class="mk" id="shc">Copiar link</button>';
    document.getElementById('shu').select();document.getElementById('shc').onclick=async()=>{try{await navigator.clipboard.writeText(url);document.getElementById('shc').textContent='Copiado'}catch(err){document.getElementById('shu').select()}};loadShares();bt.disabled=false}catch(err){document.getElementById('she').textContent='Não foi possível criar: '+err.message;bt.disabled=false}}}
 info.addEventListener('click',e=>{const a=e.target.closest('[data-ed]'),b=e.target.closest('[data-sh]');if(a)editForm(a.dataset.ed);if(b)shareForm(b.dataset.sh)});
+// --- edição local (modo aberto): as alterações ficam só neste browser (localStorage) e podem exportar-se/importar-se em JSON
+const LOCAL=!API&&!SHARE;
+const lcp=()=>JSON.parse(JSON.stringify(BASE));
+function lsave(d,sel){try{localStorage.setItem('arvore-dados',JSON.stringify(d));if(sel)sessionStorage.setItem('arvore-sel',sel)}catch(err){alert('Não foi possível guardar neste browser.');return}location.reload()}
+const lshort=n=>{const w=n.trim().split(/\s+/);return(w.length>2?w[0]+' '+w[w.length-1]:n.trim()).slice(0,40)};
+const lnid=d=>{const u=new Set(d.people.map(p=>p.id));let i=1;while(u.has('n'+i))i++;return'n'+i};
+const lfree=(d,r,x0)=>{const row=d.people.filter(p=>p.r===r).map(p=>p.x),ok=x=>row.every(y=>Math.abs(y-x)>=.99);for(let k=0;k<400;k++)for(const x of[x0+k,x0-k])if(ok(x))return x;return Math.max(...row)+1};
+const lget=(d,id)=>d.people.find(p=>p.id===id);
+const lnew=(d,r,x,s,v)=>{if(!v.n)throw new Error('Escreve o nome.');if(v.b&&v.d&&v.b>v.d)throw new Error('A data de nascimento é depois da de falecimento.');const p={id:lnid(d),r,x,s,rel:'Pessoa',n:v.n,sh:lshort(v.n)};if(v.g)p.g=v.g;if(v.b)p.b=v.b;d.people.push(p);return p};
+const LOPS={
+ child(d,id,v){const P=lget(d,id);let c=d.couples.find(c=>c[0]===id||c[1]===id);if(!c){c=[id,null,[]];d.couples.push(c)}
+  const o=lget(d,c[0]===id?c[1]:c[0]),k=lnew(d,P.r+1,lfree(d,P.r+1,o?(o.x+P.x)/2:P.x),P.s,v);c[2].push(k.id);return k.id},
+ partner(d,id,v){const P=lget(d,id),k=lnew(d,P.r,lfree(d,P.r,P.x+1),P.s,v);
+  const c=d.couples.find(c=>c[0]===id&&!c[1]);if(c)c[1]=k.id;else d.couples.push([id,k.id,[]]);return k.id},
+ parent(d,id,v){const P=lget(d,id),c=d.couples.find(c=>c[2].includes(id));
+  if(!c){const k=lnew(d,P.r-1,lfree(d,P.r-1,P.x),P.s,v);d.couples.push([k.id,null,[id]]);return k.id}
+  if(c[1])throw new Error('Esta pessoa já tem os dois pais na árvore.');
+  const o=lget(d,c[0]),k=lnew(d,P.r-1,lfree(d,P.r-1,o.x+1),P.s,v);c[1]=k.id;return k.id},
+ edit(d,id,v){const P=lget(d,id);if(!v.n&&P.n)throw new Error('O nome não pode ficar vazio.');
+  for(const k of['n','sh','b','bd','pl','d','note','g'])if(k in v){if(v[k])P[k]=v[k];else if(k!=='n')delete P[k]}
+  if(v.n&&!v.sh)P.sh=lshort(v.n);
+  if(P.b&&P.d&&P.b>P.d)throw new Error('A data de nascimento é depois da de falecimento.');return id},
+ remove(d,id){if(CASAL.includes(id))throw new Error('A pessoa central não se remove; edita os dados dela.');
+  if(d.couples.some(c=>(c[0]===id||c[1]===id)&&c[2].length&&!(c[0]===id?c[1]:c[0])))throw new Error('Remove primeiro os filhos desta pessoa.');
+  d.people=d.people.filter(p=>p.id!==id);
+  d.couples.forEach(c=>{c[2]=c[2].filter(x=>x!==id);if(c[0]===id){c[0]=c[1];c[1]=null}else if(c[1]===id)c[1]=null});
+  d.couples=d.couples.filter(c=>c[0]);d.sibl=(d.sibl||[]).filter(s=>!s.includes(id));
+  d.casn=d.casn||{};for(const m of[d.cas,d.casn])for(const k of Object.keys(m))if(k.split('|').includes(id))delete m[k];
+  d.jump=(d.jump||[]).filter(j=>j[0]!==id);d.config.egos=(d.config.egos||[]).filter(e=>(e.key||e.id)!==id);
+  const link=new RegExp('\\[\\['+id+'\\|([^\\]]*)\\]\\]','g');
+  d.people.forEach(p=>{for(const k in p)if(typeof p[k]==='string')p[k]=p[k].replace(link,'$1')});
+  for(const k in d.casn)d.casn[k]=d.casn[k].replace(link,'$1')}};
+const lfield=([k,l,t,mx],v)=>'<label>'+l+(t==='area'?'<textarea name="'+k+'" maxlength="'+mx+'" rows="4">'+esc(v||'')+'</textarea>':t==='g'?'<select name="'+k+'"><option value="">—</option><option value="m"'+(v==='m'?' selected':'')+'>Masculino</option><option value="f"'+(v==='f'?' selected':'')+'>Feminino</option></select>':'<input name="'+k+'" type="'+t+'"'+(mx?' maxlength="'+mx+'"':'')+' value="'+esc(v||'')+'">')+'</label>';
+function lask(title,fields,vals,run){
+ openDlg(title,'<form id="lf" class="edf">'+fields.map(f=>lfield(f,vals[f[0]])).join('')+'<p class="err" id="lfe" role="alert"></p><div class="row"><button type="submit" class="mk">Guardar</button><button type="button" class="mk2" id="lfc">Cancelar</button></div></form>');
+ document.getElementById('lfc').onclick=()=>dlg.close();
+ document.getElementById('lf').onsubmit=e=>{e.preventDefault();const f=e.target,v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());
+  try{const d=lcp(),sel=run(d,v);lsave(d,sel)}catch(err){document.getElementById('lfe').textContent=err.message}}}
+function localActs(id){if(!LOCAL)return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
+ return B('edit','Editar')+B('child','Adicionar filho/a')+B('partner','Adicionar parceiro/a')+B('parent','Adicionar pai/mãe')+B('del','Remover')}
+if(LOCAL){
+ const NEW=[['n','Nome completo','text',120],['g','Género','g'],['b','Data de nascimento (opcional)','date']];
+ info.addEventListener('click',e=>{const b=e.target.closest('[data-le]');if(!b)return;const id=b.dataset.id,a=b.dataset.le,p=byId[id],nm=p.n||p.ph||'esta pessoa';
+  if(a==='del'){if(!confirm('Remover '+nm+' da árvore? (Só neste browser.)'))return;const d=lcp();try{LOPS.remove(d,id)}catch(err){alert(err.message);return}lsave(d);return}
+  if(a==='edit')lask('Editar '+nm,[...FLD,['g','Género','g']],p,(d,v)=>LOPS.edit(d,id,v));
+  else lask({child:'Adicionar filho/a de ',partner:'Adicionar parceiro/a de ',parent:'Adicionar pai/mãe de '}[a]+nm,NEW,{},(d,v)=>LOPS[a](d,id,v))});
+ const x=document.getElementById('lexp'),i=document.getElementById('limp');
+ if(x&&i){x.hidden=i.hidden=false;
+  x.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(BASE,null,2)],{type:'application/json'}));a.download=(CONF.ficheiro||'arvore')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  i.onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
+   f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());
+    if(!d||!d.config||![d.people,d.couples].every(Array.isArray)||!d.cas||typeof d.cas!=='object'||!d.people.every(p=>p&&/^[a-z0-9_]{1,16}$/.test(p.id)&&typeof p.r==='number'&&typeof p.x==='number'))throw new Error('não é uma árvore exportada daqui');
+    d.sibl=d.sibl||[];d.jump=d.jump||[];d.casn=d.casn||{};
+    if(confirm('Substituir a árvore deste browser pelos dados do ficheiro?'))lsave(d)}catch(err){alert('Ficheiro inválido: '+err.message)}};f.click()}}}
 function expTxt(x){if(!x)return 'Sem validade';const d=new Date(x),z=n=>String(n).padStart(2,'0');return 'Expira a '+z(d.getDate())+'/'+z(d.getMonth()+1)+' às '+z(d.getHours())+':'+z(d.getMinutes())}
 async function loadShares(){const el=document.getElementById('shl');if(!el||!API||SHARE||!PERM.partilhar)return;try{const l=await api('/api/share');
  el.innerHTML=l.length?'<ul>'+l.map(s=>'<li><b>'+esc(s.label)+'</b> <small>'+s.n+' pessoas · criado por '+esc(s.by||'?')+' em '+fmt(s.at.slice(0,10))+' · '+expTxt(s.exp)+'</small><span><input readonly value="'+location.origin+'/p/'+s.t+'" aria-label="Link de '+esc(s.label)+'">'+(s.by===WHO||PERM.admin?'<button type="button" class="mk2" data-rv="'+s.t+'">Revogar</button>':'')+'</span></li>').join('')+'</ul>':'<p>Ainda não há links partilhados. Para criar um, carrega numa pessoa na árvore e escolhe "Partilhar este ramo".</p>'}catch(err){el.textContent='Não foi possível carregar os links.'}}
