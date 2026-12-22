@@ -89,6 +89,10 @@ Dicas:
 - Dá à IA o que a família sabe (nomes, datas, terras, alcunhas): é o ponto de
   partida mais seguro, e o agente regista-o como "informação da família".
 - Pede sempre a fonte: cada afirmação vinda de um registo fica com o link em `src`.
+- Em Portugal, só dá para pesquisar no FamilySearch online pessoas nascidas antes
+  de 1910 (registos paroquiais). Para quem nasceu depois, a certidão tem de se
+  pedir no registo civil (numa Conservatória ou no
+  [Civil Online](https://civil.justica.gov.pt)).
 - Os testes (`npm test`) verificam os dados a cada alteração: datas, ligações,
   casais lado a lado, caixas sobrepostas, nenhum email na página.
 
