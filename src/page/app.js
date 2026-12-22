@@ -525,10 +525,13 @@ vT.addEventListener('click',()=>setView(false));vL.addEventListener('click',()=>
 // --- birthdays
 function bdays(){const t=new Date(),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());
  return people.filter(p=>p.n&&!p.dec).map(p=>{const x=md(p);if(!x)return null;let n=new Date(T.getFullYear(),x.m-1,x.d);if(n<T)n=new Date(T.getFullYear()+1,x.m-1,x.d);return{p,x,n,days:Math.round((n-T)/864e5),turns:x.y?n.getFullYear()-x.y:null}}).concat(WED().map(w=>{let n=new Date(T.getFullYear(),w.x.m-1,w.x.d);if(n<T)n=new Date(T.getFullYear()+1,w.x.m-1,w.x.d);return{p:w.A,w,x:w.x,n,days:Math.round((n-T)/864e5),turns:n.getFullYear()-w.x.y}})).filter(Boolean).sort((a,b)=>a.days-b.days)}
-function renderBD(){const B=bdays(),up=B.slice(0,5);
+// "Só vivos": esconde quem já morreu e os casamentos em que um dos dois já morreu.
+function vivo(o){const c=document.getElementById('bdVivos');return !(c&&c.checked)||(o.w?!o.w.A.dec&&!o.w.B.dec:!o.p.dec)}
+document.getElementById('bdVivos')?.addEventListener('change',()=>renderBD());
+function renderBD(){const B=bdays().filter(vivo),up=B.slice(0,5);
  document.getElementById('bday').innerHTML=up.length?'<span>Próximos aniversários</span>'+up.map(o=>'<button type="button" class="bd" data-go="'+o.p.id+'"><b>'+(o.w?esc(givenOf(o.w.A))+' e '+esc(givenOf(o.w.B)):esc(o.p.sh))+'</b> '+o.x.d+' '+MES[o.x.m-1].slice(0,3)+' · '+(o.days===0?'hoje':o.days===1?'amanhã':'daqui a '+o.days+' dias')+(o.turns?(o.w?' · '+o.turns+' anos de casamento':' · faz '+o.turns):'')+'</button>').join(''):'';
  const cm=new Date().getMonth();
- document.getElementById('bdm').innerHTML=MES.map((m,i)=>{const l=people.filter(p=>p.n).map(p=>({p,x:md(p)})).concat(WED().map(w=>({p:w.A,w,x:w.x}))).filter(o=>o.x&&o.x.m===i+1).sort((a,b)=>a.x.d-b.x.d);
+ document.getElementById('bdm').innerHTML=MES.map((m,i)=>{const l=people.filter(p=>p.n).map(p=>({p,x:md(p)})).concat(WED().map(w=>({p:w.A,w,x:w.x}))).filter(o=>o.x&&o.x.m===i+1&&vivo(o)).sort((a,b)=>a.x.d-b.x.d);
   return '<div class="'+(i===cm?'now':'')+'"><h3>'+m[0].toUpperCase()+m.slice(1)+(i===cm?' <small>este mês</small>':'')+'</h3>'+(l.length?'<ul>'+l.map(o=>{const y=o.x.y,ag=y&&!o.p.dec?new Date().getFullYear()-y:null;if(o.w)return '<li class="wd"><span class="dd">'+o.x.d+'</span> Casamento de '+whoB(o.w.A)+' e '+whoB(o.w.B)+' <small>faz '+(new Date().getFullYear()-o.x.y)+' anos</small></li>';return '<li><span class="dd">'+o.x.d+'</span> '+(o.p.dec?'† ':'')+whoB(o.p)+(ag?' <small>faz '+ag+'</small>':'')+'</li>'}).join('')+'</ul>':'<p>Sem datas conhecidas.</p>')+'</div>'}).join('')}
 
 // --- timeline

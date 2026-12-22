@@ -35,6 +35,19 @@ describe('página aberta diretamente (dist/preview.html)', () => {
   before(async () => { p = await open(null, pathToFileURL(path.join(ROOT, 'dist/preview.html')).href, { width: 1500, height: 1000 }); });
   after(async () => done(p));
 
+  test('aniversários: "Só vivos" esconde quem já morreu e volta a mostrar', async () => {
+    await p.click('#t-bd');
+    const mortos = () => p.locator('#bdm li:not(.wd)').filter({ hasText: '† ' }).count();
+    const antes = await mortos();
+    assert.ok(antes > 0, 'há falecidos na lista dos meses');
+    await p.check('#bdVivos');
+    assert.equal(await mortos(), 0);
+    for (const t of await p.locator('#bdm li.wd').allInnerTexts()) assert.ok(!t.includes('† '), t);
+    await p.uncheck('#bdVivos');
+    assert.equal(await mortos(), antes);
+    await p.click('#t-arvore');
+  });
+
   test('mostra toda a gente, sem caixas sobrepostas', async () => {
     assert.equal(await p.locator('#stage .p').count(), TREE.people.length);
     const overlaps = await p.evaluate(() => {
