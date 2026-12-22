@@ -681,10 +681,25 @@ function prxHTML(ids){const S=new Set(ids),r=byId[exRoot],L=[...ids].map(i=>byId
 document.getElementById('exprt').addEventListener('click',()=>{const ids=exRender(),P=document.getElementById('prx');P.innerHTML=prxHTML(ids);document.body.classList.add('prx');setTimeout(()=>print(),50)});
 addEventListener('afterprint',()=>{if(document.body.classList.contains('prx')){document.body.classList.remove('prx');document.getElementById('prx').innerHTML=''}});
 document.getElementById('exgo').addEventListener('click',()=>{const ids=exRender(),r=byId[exRoot],slug=(r.sh||r.ph||r.id).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');gedcom(ids,'arvore-'+slug+'.ged')});
-let psc=null;
-addEventListener('beforeprint',()=>{if(document.body.classList.contains('prx'))return;rsUpd(true);psc=sc;const k=Math.min(1,1480/stageW);stage.style.transform='scale('+k+')';sizer.style.width=stageW*k+'px';sizer.style.height=stageH*k+'px'});
-addEventListener('afterprint',()=>{if(psc!==null)zoom(psc);psc=null;rsUpd(false)});
-document.getElementById('prt').addEventListener('click',()=>{tab(tabs[0]);setView(false);setTimeout(()=>print(),150)});
+// prtPg: a área da folha (px) quando se imprime a árvore em A0; sem ela, a árvore cabe em 1480 px de largura.
+let psc=null,prtPg=null;
+const prtK=k=>{stage.style.transform='scale('+k+')';sizer.style.width=stageW*k+'px';sizer.style.height=stageH*k+'px'};
+addEventListener('beforeprint',()=>{if(document.body.classList.contains('prx'))return;rsUpd(true);psc=sc;prtK(prtPg?Math.min(prtPg.w/stageW,prtPg.h/stageH,3):Math.min(1,1480/stageW))});
+// Ao imprimir, o browser pode desenhar a página mais larga do que a folha e depois encolhê-la (o Chromium usa 1,5×):
+// já em modo de impressão, a escala da árvore A0 volta a ser feita com a largura real, para encher a folha.
+matchMedia('print').addEventListener('change',e=>{if(!e.matches||!prtPg||document.body.classList.contains('prx'))return;const f=document.documentElement.clientWidth/prtPg.w;if(f>0)prtK(Math.min(prtPg.w/stageW,prtPg.h/stageH,3)*f)});
+addEventListener('afterprint',()=>{if(psc!==null)zoom(psc);psc=null;prtPg=null;rsUpd(false)});
+// Imprimir a árvore toda numa folha A0, a cores: o esquema escolhido só vale para a impressão e depois volta ao que estava.
+document.getElementById('prt').addEventListener('click',()=>{tab(tabs[0]);setView(false);
+ const cor=document.getElementById('prtCor').value,c=document.getElementById('clT'),was=c.checked,st=document.createElement('style');
+ // A0 = 1189 × 841 mm, com 12 mm de margem; 96 px por polegada. Fica ao baixo ou ao alto, conforme a árvore fique maior.
+ const mm=96/25.4,L={w:1165*mm,h:817*mm-160},P={w:817*mm,h:1165*mm-160},fit=g=>Math.min(g.w/stageW,g.h/stageH),land=fit(L)>=fit(P);
+ prtPg=land?L:P;
+ st.textContent='@page{size:'+(land?'1189mm 841mm':'841mm 1189mm')+';margin:12mm}';document.head.appendChild(st);
+ document.documentElement.classList.toggle('prt-pb',cor==='pb');
+ if(c.checked!==(cor==='lig')){c.checked=cor==='lig';kolor()}
+ addEventListener('afterprint',()=>{st.remove();document.documentElement.classList.remove('prt-pb');if(c.checked!==was){c.checked=was;kolor()}},{once:true});
+ setTimeout(()=>print(),150)});
 
 // --- account, editing, photos, sharing (only on the real site)
 const dlg=document.getElementById('dlg'),dlgB=document.getElementById('dlgb');

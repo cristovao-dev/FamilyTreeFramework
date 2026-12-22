@@ -187,7 +187,8 @@ dialog::backdrop{background:#0008}
 .edf .chk{font-weight:400;display:flex;gap:10px;align-items:flex-start;min-height:0;font-size:15px;line-height:1.4}.edf .chk input{flex:none;width:18px;height:18px;margin:2px 0 0;accent-color:var(--gold)}.edf select{font:inherit;font-weight:400;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit}.edf .row{display:flex;gap:10px}.edf .row .mk,.edf .row .mk2{margin:0}
 .hint,.names{color:var(--mute);font-size:14px;margin:0}.err{color:#c0392b;margin:0;font-size:14px}
 #shr{display:grid;gap:10px;margin-top:14px}#shr label{display:grid;gap:4px;font-size:14px;font-weight:600}#shr .mk{margin:0;justify-self:start}
-@media print{@page{size:A3 landscape;margin:8mm}
+.prtopt label{display:inline-flex;align-items:center;gap:8px;font-weight:600}.prtopt select{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:inherit;max-width:100%}
+@media print{@page{size:A3 landscape;margin:8mm}html{-webkit-print-color-adjust:exact;print-color-adjust:exact}html.prt-pb #wrap{filter:grayscale(1)}
  header .ego,header .meter,header p,.tabs,.acct,.tools,#bday,#info,#tlinfo,.sn,#mini,#list,.todo,footer{display:none!important}
  header.band{background:none!important;color:#000;padding:0 0 6mm}header h1{color:#000;font-size:22pt}
  main.band{padding:0}main .in{max-width:none}#wrap{height:auto!important;min-height:0;max-height:none;overflow:visible;background:none;padding:0}

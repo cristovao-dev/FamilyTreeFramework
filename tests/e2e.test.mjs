@@ -48,6 +48,23 @@ describe('página aberta diretamente (dist/preview.html)', () => {
     await p.click('#t-arvore');
   });
 
+  test('imprimir a árvore em A0, com o esquema de cores escolhido, e depois repor', async () => {
+    await p.evaluate(() => { window.__print = window.print; window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+    const st = () => p.evaluate(() => [[...document.querySelectorAll('style')].some(s => /@page\{size:(1189mm 841mm|841mm 1189mm)/.test(s.textContent)), document.documentElement.classList.contains('prt-pb'), document.getElementById('clT').checked]);
+    const antes = (await st())[2];
+    for (const [cor, pb, lig] of [['lado', false, false], ['lig', false, true], ['pb', true, false]]) {
+      await p.click('#t-ex');
+      await p.selectOption('#prtCor', cor);
+      await p.click('#prt');
+      await p.waitForFunction(n => window.__printed === n, ['lado', 'lig', 'pb'].indexOf(cor) + 1);
+      assert.deepEqual(await st(), [true, pb, lig], cor);
+      await p.evaluate(() => dispatchEvent(new Event('afterprint')));
+      assert.deepEqual(await st(), [false, false, antes], cor + ' depois de imprimir');
+    }
+    await p.evaluate(() => { window.print = window.__print; });
+    await p.click('#t-arvore');
+  });
+
   test('mostra toda a gente, sem caixas sobrepostas', async () => {
     assert.equal(await p.locator('#stage .p').count(), TREE.people.length);
     const overlaps = await p.evaluate(() => {
