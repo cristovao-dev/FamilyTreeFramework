@@ -45,6 +45,11 @@ if (page.split(MAPAS_TAG).length !== 2) fail(`o marcador ${MAPAS_TAG} tem de apa
 const mapas = JSON.parse(read('src/data/mapas.json'));
 page = page.replace(MAPAS_TAG, () => safe({ lugares: JSON.parse(read('src/data/lugares.json')), ...mapas }));
 
+// Árvore em branco para o botão "Limpar árvore" (modo aberto); a mesma de src/data/templates/.
+const BLANK_TAG = '/*BLANK*/null';
+if (page.split(BLANK_TAG).length !== 2) fail(`o marcador ${BLANK_TAG} tem de aparecer uma vez`);
+page = page.replace(BLANK_TAG, () => safe(JSON.parse(read('src/data/templates/blank.tree.json'))));
+
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/page.html'), page);
 fs.writeFileSync(path.join(root, 'dist/preview.html'), page.replace('/*TREE*/null', () => safe(tree)));

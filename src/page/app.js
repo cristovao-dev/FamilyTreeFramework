@@ -1,8 +1,13 @@
 {
 const TREE=/*TREE*/null;
+const API=/*API*/false;
+// Só no modo aberto (sem servidor): o botão "Limpar árvore" guarda neste browser a escolha da árvore em branco.
+const BRANCO=!API&&(()=>{try{return localStorage.getItem('arvore-modelo')==='branco'}catch(err){return false}})();
+if(BRANCO){const B=/*BLANK*/null;for(const k in TREE)delete TREE[k];Object.assign(TREE,B)}
 const CONF=Object.assign({titulo:'Árvore genealógica',ficheiro:'arvore',egos:[],lados:{p:'Um lado',m:'O outro lado'},ramos:{p:'Um ramo',m:'O outro ramo'}},TREE.config||{});
 const people=TREE.people,couples=TREE.couples,sibl=TREE.sibl,CAS=TREE.cas,CASN=TREE.casn||{};
-const API=/*API*/false,SHARE=/*SHARE*/null,WHO=/*WHO*/"",ME=/*ME*/"",EDITS=/*EDITS*/null||{},PERM=/*PERM*/null||{},CONTACT=/*CONTACT*/null||{};
+const SHARE=/*SHARE*/null,WHO=/*WHO*/"",ME=/*ME*/"",EDITS=/*EDITS*/null||{},PERM=/*PERM*/null||{},CONTACT=/*CONTACT*/null||{};
+{const b=document.getElementById('tpl');if(b&&!API){b.hidden=false;b.textContent=BRANCO?'Carregar exemplo':'Limpar árvore';b.onclick=()=>{if(!confirm(BRANCO?'Voltar à família de exemplo?':'Limpar a árvore e começar em branco? Só muda neste browser.'))return;try{if(BRANCO)localStorage.removeItem('arvore-modelo');else localStorage.setItem('arvore-modelo','branco');sessionStorage.removeItem('arvore-sel');sessionStorage.removeItem('arvore-col:'+WHO)}catch(err){}location.hash='';location.reload()}}}
 if(!PERM.admin){document.getElementById('t-adm')?.remove();document.getElementById('p-adm')?.remove()}
 people.forEach(p=>{const c=CONTACT[p.id];if(c&&c.pf)p.pf=c.pf});
 people.forEach(p=>{const e=EDITS[p.id];if(e)for(const k in e){if(k[0]==='_')continue;if(e[k]===''||e[k]===null)delete p[k];else p[k]=e[k]}});
