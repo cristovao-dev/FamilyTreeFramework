@@ -9,7 +9,7 @@ people.forEach(p=>{const e=EDITS[p.id];if(e)for(const k in e){if(k[0]==='_')cont
 const fotoURL=p=>(SHARE?'/p/'+SHARE.t+'/foto/':'/foto/')+p.id+'?v='+p.foto;
 // r em tree.json: 0 = tetravós do casal central, 5 = o casal central; gerações mais antigas têm r negativo.
 // g guarda esse valor; r passa a contar a partir da geração mais antiga (0 = linha de cima).
-const R0=Math.min(...people.map(p=>p.r)),GEN=['Tetravós','Trisavós','Bisavós','Avós','Pais','Vocês','Filhos','Netos'],OLD=['Pentavós','Hexavós','Heptavós','Octavós','Eneavós','Decavós'];
+const R0=Math.min(...people.map(p=>p.r)),GEN=['Tetravós','Trisavós','Bisavós','Avós','Pais','Vocês','Filhos','Netos'],OLD=['Pentavós','Hexavós','Heptavós','Octavós','Eneavós','Decavós','Undecavós','Dodecavós','Tridecavós'];
 const genLabel=g=>g>=0?(GEN[g]||''):(OLD[-g-1]||(5-g)+'.ª geração acima');
 people.forEach(p=>{p.gen=p.r;p.r-=R0});
 people.forEach(p=>{if(p.gen<=2||p.d||(CONF.falecidos||[]).includes(p.id))p.dec=true});
@@ -154,7 +154,7 @@ function blood(e,t){const A=anc(e),B=anc(t);let r=null;for(const[k,a]of A)if(B.h
 const gf=(g,m,f)=>g==='f'?f:m;
 const first=p=>{if(FN[p.id])return FN[p.id];const w=(p.sh||p.ph).split(' ');return w[0]==='Maria'&&w.length>2?w.slice(0,w[1].length<4?3:2).join(' '):w[0]};
 const de=p=>(p.g==='f'?'da ':'do ')+first(p);
-const LV=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó'],['heptavô','heptavó'],['octavô','octavó'],['eneavô','eneavó']];
+const LV=[['pai','mãe'],['avô','avó'],['bisavô','bisavó'],['trisavô','trisavó'],['tetravô','tetravó'],['pentavô','pentavó'],['hexavô','hexavó'],['heptavô','heptavó'],['octavô','octavó'],['eneavô','eneavó'],['decavô','decavó'],['undecavô','undecavó'],['dodecavô','dodecavó'],['tridecavô','tridecavó']];
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 function bl(e,g,[a,c,k]){
  if(!a&&!c)return 'Tu';
@@ -185,7 +185,7 @@ function relOf(e,t){
 }
 const EGOS={};CONF.egos.forEach(e=>{EGOS[e.key||e.id]=e.id});
 const E0=CONF.egos.length?(CONF.egos[0].key||CONF.egos[0].id):'',CASAL=CONF.egos.slice(0,2).map(e=>e.key||e.id);
-const RL={'-10':'Eneavós','-9':'Octavós','-8':'Heptavós','-7':'Hexavós','-6':'Pentavós','-5':'Tetravós','-4':'Trisavós','-3':'Bisavós','-2':'Avós','-1':'Pais','1':'Filhos','2':'Netos'};
+const RL={'-14':'Tridecavós','-13':'Dodecavós','-12':'Undecavós','-11':'Decavós','-10':'Eneavós','-9':'Octavós','-8':'Heptavós','-7':'Hexavós','-6':'Pentavós','-5':'Tetravós','-4':'Trisavós','-3':'Bisavós','-2':'Avós','-1':'Pais','1':'Filhos','2':'Netos'};
 let ego=E0,R={},selId=E0;
 const KEY={};for(const k in EGOS)KEY[EGOS[k]]=k;
 const egoId=k=>{const v=EGOS[k]||k;return byId[v]&&byId[v].n?v:null};
