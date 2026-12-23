@@ -4,9 +4,14 @@ import assert from 'node:assert/strict';
 import { ADMIN, FIXTURE, HOST, TREE, USER, injected, jwt, setup } from './helpers.mjs';
 
 let ctx;
-beforeEach(async () => { ctx = await setup(); });
+// Quem entra de novo só pode ver: nos testes, o USER e o carlos já receberam permissões.
+beforeEach(async () => {
+  ctx = await setup();
+  ctx.DATA.setJson('acl', { [USER]: { editar: true, partilhar: true }, 'carlos@example.test': { partilhar: true } });
+});
 const as = (email, p, o) => ctx.fetchAs(email, p, o);
 const page = async email => (await as(email, '/')).text();
+const ver = () => ctx.DB.rows().at(-1)?.version ?? 0;
 const share = async (ids, o = {}) => (await as(ADMIN, '/api/share', { method: 'POST', json: { ids, label: 'Ramo', ttl: 24, ...o } })).json();
 
 describe('login (Cloudflare Access)', () => {
@@ -86,26 +91,28 @@ describe('página principal', () => {
 
   test('texto editado com $\' $& </script> e U+2028 não estraga a página', async () => {
     const note = "a $' b $& c $` </script><script>alert(1)</script> \u2028 /*API*/false";
-    assert.equal((await as(ADMIN, '/api/edit', { method: 'POST', json: { id: 'nuno', f: { note } } })).status, 200);
+    assert.equal((await as(ADMIN, '/api/edit', { method: 'POST', json: { v: 0, id: 'nuno', f: { note } } })).status, 200);
     const h = await page(USER);
-    assert.equal(injected(h, 'EDITS').nuno.note, note);
+    assert.equal(injected(h, 'TREE').people.find(p => p.id === 'nuno').note, note);
+    assert.equal(injected(h, 'VER'), 1);
     assert.equal(injected(h, 'API'), true);
     assert.equal(h.split('</script>').length, 2, 'só pode haver um </script>');
   });
 });
 
 describe('editar', () => {
-  const edit = (email, body, headers) => as(email, '/api/edit', { method: 'POST', json: body, headers });
+  const edit = (email, body, headers) => as(email, '/api/edit', { method: 'POST', json: { v: ver(), ...body }, headers });
 
   test('grava, regista no log e chega à página sem quem editou', async () => {
     assert.equal((await edit(USER, { id: 'nuno', f: { b: '1970-01-17', pl: '  Estremoz ' } })).status, 200);
-    const e = ctx.DATA.json('edits').nuno;
+    const e = ctx.DB.tree().people.find(p => p.id === 'nuno');
     assert.equal(e.b, '1970-01-17');
     assert.equal(e.pl, 'Estremoz');
-    assert.equal(e._by, USER);
+    assert.equal(ctx.DB.rows()[0].who, USER);
     assert.equal(ctx.DATA.json('log')[0].by, USER);
     const h = await page(USER);
-    assert.deepEqual(injected(h, 'EDITS').nuno, { b: '1970-01-17', pl: 'Estremoz' });
+    const nuno = injected(h, 'TREE').people.find(p => p.id === 'nuno');
+    assert.deepEqual([nuno.b, nuno.pl], ['1970-01-17', 'Estremoz']);
     assert.ok(!h.includes('_by'));
   });
 
@@ -122,7 +129,7 @@ describe('editar', () => {
     assert.equal((await edit(USER, { id: 'nuno' })).status, 400);
     assert.equal((await as(USER, '/api/edit', { method: 'POST', body: '{', headers: { 'content-type': 'application/json' } })).status, 400);
     assert.equal((await as(USER, '/api/edit')).status, 404);
-    assert.equal(ctx.DATA.json('edits'), null);
+    assert.equal(ctx.DB.tree(), null);
   });
 
   test('profissões só com a permissão profissoes', async () => {
@@ -185,8 +192,8 @@ describe('links partilhados', () => {
   });
 
   test('a página partilhada não tem nada privado', async () => {
-    await as(ADMIN, '/api/edit', { method: 'POST', json: { id: 'lou', f: { note: 'Nota editada' } } });
-    await as(ADMIN, '/api/edit', { method: 'POST', json: { id: 'ana', f: { note: 'Nota de fora do ramo' } } });
+    await as(ADMIN, '/api/edit', { method: 'POST', json: { v: 0, id: 'lou', f: { note: 'Nota editada' } } });
+    await as(ADMIN, '/api/edit', { method: 'POST', json: { v: 1, id: 'ana', f: { note: 'Nota de fora do ramo' } } });
     const { t } = await share(['rob', 'lou', 'c1']);
     const h = await (await as(null, '/p/' + t)).text();
     assert.ok(h.includes('Nota editada'));
@@ -285,7 +292,7 @@ describe('acessos (administrador)', () => {
 
   test('lista quem tem acesso', async () => {
     const l = await (await as(ADMIN, '/api/admin')).json();
-    assert.deepEqual(l.map(x => x.email), FIXTURE.comAcesso);
+    assert.deepEqual(l.map(x => x.email), [...new Set([...FIXTURE.comAcesso, 'carlos@example.test'])]);
     assert.equal(l[0].admin, true);
     assert.equal(l.find(x => x.email === USER).id, 'rui');
     assert.deepEqual(l.find(x => x.email === USER).p, { moradas: false, emails: false, editar: true, partilhar: true, profissoes: false, admin: false, fechar: [] });
@@ -320,6 +327,107 @@ describe('acessos (administrador)', () => {
     assert.equal((await set(ADMIN, { email: USER, perm: 'fechar', ids: ['<x>'] })).status, 400);
     assert.equal((await set(ADMIN, { email: USER, perm: 'fechar', ids: 'bea' })).status, 400);
   });
+});
+
+describe('árvore no servidor', () => {
+  const op = (email, body) => as(email, '/api/tree', { method: 'POST', json: { v: ver(), ...body } });
+  const NEW = 'novo@example.test';
+
+  test('quem entra pela primeira vez só vê, e passa a aparecer na lista do administrador', async () => {
+    const h = await page(NEW);
+    assert.deepEqual([injected(h, 'PERM').editar, injected(h, 'PERM').partilhar], [false, false]);
+    assert.equal((await op(NEW, { op: 'child', id: 'ana', f: { n: 'X' } })).status, 403);
+    assert.equal((await as(NEW, '/api/edit', { method: 'POST', json: { v: 0, id: 'ana', f: { note: 'x' } } })).status, 403);
+    assert.equal((await as(NEW, '/api/share', { method: 'POST', json: { ids: ['ana'], ttl: 1 } })).status, 403);
+    assert.equal((await as(NEW, '/api/tree')).status, 403);
+    const l = await (await as(ADMIN, '/api/admin')).json();
+    assert.ok(l.some(x => x.email === NEW));
+    assert.equal(ctx.DB.tree(), null);
+  });
+
+  test('adicionar filho, parceiro e pai, e remover', async () => {
+    let r = await (await op(USER, { op: 'child', id: 'nuno', f: { n: 'Filho Novo', g: 'm' } })).json();
+    assert.match(r.sel, /^n[0-9a-f]{8}$/);
+    assert.equal(r.v, 1);
+    const kid = r.sel;
+    r = await (await op(USER, { op: 'partner', id: kid, f: { n: 'Par Novo' } })).json();
+    const mate = r.sel;
+    assert.equal((await op(USER, { op: 'parent', id: mate, f: { n: 'Sogro Novo' } })).status, 200);
+    assert.equal(injected(await page(USER), 'TREE').people.length, TREE.people.length + 3);
+    await as(USER, '/api/foto/' + mate, { method: 'POST', body: new Uint8Array([1]), headers: { 'content-type': 'image/png' } });
+    assert.equal((await op(USER, { op: 'remove', id: mate })).status, 200);
+    assert.equal((await as(USER, '/foto/' + mate)).status, 404);
+    assert.ok(!ctx.DB.tree().people.some(p => p.id === mate));
+  });
+
+  test('uma alteração feita sobre uma versão antiga é recusada', async () => {
+    assert.equal((await op(USER, { op: 'child', id: 'nuno', f: { n: 'Um' } })).status, 200);
+    assert.equal((await as(USER, '/api/tree', { method: 'POST', json: { v: 0, op: 'child', id: 'nuno', f: { n: 'Dois' } } })).status, 409);
+    assert.equal((await as(USER, '/api/edit', { method: 'POST', json: { v: 0, id: 'nuno', f: { note: 'x' } } })).status, 409);
+    assert.equal(ctx.DB.rows().length, 1);
+  });
+
+  test('duas gravações ao mesmo tempo: só uma passa', async () => {
+    const two = await Promise.all(['Um', 'Dois'].map(n => as(USER, '/api/tree', { method: 'POST', json: { v: 0, op: 'child', id: 'nuno', f: { n } } })));
+    assert.deepEqual(two.map(r => r.status).sort(), [200, 409]);
+  });
+
+  test('recusa dados errados e operações desconhecidas', async () => {
+    for (const body of [{ op: 'child', id: 'zzz', f: { n: 'X' } }, { op: 'child', id: 'nuno', f: {} }, { op: 'child', id: 'nuno', f: { n: 'X', g: 'z' } },
+      { op: 'child', id: 'nuno', f: { n: 'X', b: '1/1/2000' } }, { op: 'edit', id: 'nuno' }, { op: 'constructor', id: 'nuno' }]) {
+      const r = await op(ADMIN, body);
+      assert.equal(r.status, 400, JSON.stringify(body));
+    }
+    assert.equal(ctx.DB.tree(), null);
+  });
+
+  test('só o administrador limpa, importa, exporta e repõe o exemplo', async () => {
+    for (const o of ['blank', 'example', 'import']) assert.equal((await op(USER, { op: o })).status, 403, o);
+    assert.equal((await op(ADMIN, { op: 'blank' })).status, 200);
+    assert.deepEqual(ctx.DB.tree().people.map(p => p.id), ['eu', 'par']);
+    const out = await (await as(ADMIN, '/api/tree')).json();
+    assert.equal((await op(ADMIN, { op: 'example' })).status, 200);
+    assert.ok(ctx.DB.tree().people.length > 2);
+    assert.equal((await op(ADMIN, { op: 'import', tree: out.tree })).status, 200);
+    assert.equal(ctx.DB.tree().people.length, 2);
+    for (const tree of [null, {}, { ...out.tree, couples: [['zzz', null, []]] }, { ...out.tree, people: [{ id: '<x>', r: 1, x: 1 }] }]) {
+      assert.equal((await op(ADMIN, { op: 'import', tree })).status, 400);
+    }
+  });
+
+  test('um link cuja primeira pessoa foi removida continua a mostrar as restantes', async () => {
+    const { t } = await share(['c1', 'rob']);
+    assert.equal((await op(USER, { op: 'remove', id: 'c1' })).status, 200);
+    const h = await (await as(null, '/p/' + t)).text();
+    assert.equal(injected(h, 'SHARE').root, 'rob');
+    assert.deepEqual(injected(h, 'TREE').people.map(p => p.id), ['rob']);
+  });
+
+  test('com ADMIN_EMAIL, o administrador vem do segredo e privado.json é ignorado', async () => {
+    ctx.env.ADMIN_EMAIL = 'Dono@Example.test';
+    const h = await page('dono@example.test');
+    assert.equal(injected(h, 'PERM').admin, true);
+    assert.equal(injected(await page(ADMIN), 'PERM').admin, false);
+    const l = await (await as('dono@example.test', '/api/admin')).json();
+    assert.ok(l.every(x => x.id === null));
+    for (const m of Object.values(FIXTURE.moradas)) assert.ok(!h.includes(m));
+  });
+});
+
+test('registo de pesquisa: só quem edita, ligações só https, some com a pessoa', async () => {
+  const post = (email, id, body) => as(email, '/api/research/' + id, { method: 'POST', json: body });
+  const add = { t: 'ok', src: 'Digitarq', txt: 'Batismo', url: 'https://example.test/x' };
+  assert.equal((await post('novo@example.test', 'c1', { add })).status, 403);
+  assert.equal((await as('novo@example.test', '/api/research/c1')).status, 403);
+  assert.equal((await post(USER, 'c1', { add: { ...add, url: 'javascript:alert(1)' } })).status, 400);
+  assert.equal((await post(USER, 'zzz', { add })).status, 404);
+  const { list } = await (await post(USER, 'c1', { add })).json();
+  assert.equal(list.length, 1);
+  assert.equal(list[0].by, undefined);
+  assert.equal((await (await post(USER, 'c1', { del: list[0].k })).json()).list.length, 0);
+  await post(USER, 'c1', { add });
+  await as(USER, '/api/tree', { method: 'POST', json: { v: 0, op: 'remove', id: 'c1' } });
+  assert.equal(ctx.DATA.json('pesq:c1'), null);
 });
 
 test('/sair e /entrar redirecionam', async () => {

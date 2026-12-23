@@ -1,4 +1,5 @@
 import type tree from '../data/tree.json';
+import type { Priv } from './config';
 
 export type Person = (typeof tree.people)[number] & { [k: string]: unknown };
 export type Couple = [string | null, string | null, string[]];
@@ -28,6 +29,14 @@ export type Edits = Record<string, Edit>;
 export interface Share { ids: string[]; label: string; by: string; at: string; exp?: string }
 export interface Contact { a?: string; e?: string[]; pf?: string }
 
-export interface Bindings { DATA: KVNamespace }
-export interface Variables { email: string; acl: Acl; pm: Perms }
+export interface Bindings {
+  DATA: KVNamespace;
+  /** Versões da árvore (ver migrations/). */
+  DB: D1Database;
+  ADMIN_EMAIL?: string;
+  ORIGIN?: string;
+  ACCESS_TEAM?: string;
+  ACCESS_AUD?: string;
+}
+export interface Variables { email: string; acl: Acl; pm: Perms; priv: Priv }
 export type AppEnv = { Bindings: Bindings; Variables: Variables };

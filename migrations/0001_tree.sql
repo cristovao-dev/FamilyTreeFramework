@@ -1,0 +1,6 @@
+CREATE TABLE tree (
+  version INTEGER PRIMARY KEY,
+  data TEXT NOT NULL,
+  who TEXT NOT NULL,
+  at TEXT NOT NULL
+);

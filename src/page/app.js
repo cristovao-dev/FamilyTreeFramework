@@ -1,12 +1,14 @@
 {
 const TREE=/*TREE*/null;
 const API=/*API*/false;
+const VER=/*VER*/0;
 // Só no modo aberto (sem servidor): o botão "Limpar árvore" guarda neste browser a escolha da árvore em branco.
 const BRANCO=!API&&(()=>{try{return localStorage.getItem('arvore-modelo')==='branco'}catch(err){return false}})();
 if(BRANCO){const B=/*BLANK*/null;for(const k in TREE)delete TREE[k];Object.assign(TREE,B)}
 // Edições feitas neste browser (modo aberto): a árvore inteira, guardada em localStorage.
 if(!API)try{const d=JSON.parse(localStorage.getItem('arvore-dados')||'null');if(d&&Array.isArray(d.people)&&d.config){for(const k in TREE)delete TREE[k];Object.assign(TREE,d)}}catch(err){}
 const BASE=JSON.parse(JSON.stringify(TREE));
+/*@OPS*/
 // Bloqueio da edição (modo aberto): se o build levar o endereço da API de entrada (ver unlock/), só se edita depois de o código ser aceite neste separador.
 const EL=/*EDITLOCK*/null;
 const lockedNow=()=>{if(!EL)return false;try{return sessionStorage.getItem('arvore-edit')!=='1'}catch(err){return true}};
@@ -270,7 +272,7 @@ function card(id,tl){
 }
 function paint(el,id,tl){const p=byId[id],k=kOf(id);el.style.setProperty('--c',k?'var(--k'+k+')':p.s==='m'?'var(--mside)':p.s==='k'?'var(--gold)':'var(--pside)');el.innerHTML=card(id,tl)}
 function show(id){
- selId=id;
+ selId=id;if(window.onShow)queueMicrotask(window.onShow);
  document.querySelectorAll('.p').forEach(b=>b.classList.toggle('sel',b.dataset.id===id));
  paint(info,id);
  hl(id);
@@ -524,14 +526,15 @@ document.addEventListener('keydown',e=>{if(e.defaultPrevented||e.metaKey||e.ctrl
  M.addEventListener('pointerdown',e=>{drag=true;M.setPointerCapture(e.pointerId);to(e)});M.addEventListener('pointermove',e=>{if(drag)to(e)});M.addEventListener('pointerup',()=>drag=false);mmU()}
 
 // --- list view
-const tw=document.querySelector('.tw'),listEl=document.getElementById('list'),vT=document.getElementById('vTree'),vL=document.getElementById('vList');
+const vF=document.getElementById('vFoco'),tw=document.querySelector('.tw'),listEl=document.getElementById('list'),vT=document.getElementById('vTree'),vL=document.getElementById('vList');
 function isList(){return !listEl.hidden}
 function renderList(){const L=[...document.querySelectorAll('.rl')].map(l=>l.textContent);
  listEl.innerHTML=rows.map((_,r)=>r).map(r=>{const ps=people.filter(p=>p.r===r).sort((a,b)=>a.x-b.x);if(!ps.length)return'';
   return '<section><h3>'+esc(L[r]||rows[r])+'</h3><div class="lg">'+ps.map(p=>'<button type="button" class="li'+(p.id===ego?' me':'')+'" data-id="'+p.id+'" data-s="'+p.s+'">'+(p.foto?'<img src="'+fotoURL(p)+'" alt="">':'')+'<b>'+(p.dec?'† ':'')+esc(p.n?p.sh:p.ph)+'</b><small>'+esc(R[p.id]||'')+'</small></button>').join('')+'</div></section>'}).join('')}
 listEl.addEventListener('click',e=>{const b=e.target.closest('.li');if(b){show(b.dataset.id);info.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
-function setView(list){listEl.hidden=!list;tw.hidden=list;vT.setAttribute('aria-pressed',!list);vL.setAttribute('aria-pressed',list);try{localStorage.setItem('arvore-vista2',list?'lista':'arvore')}catch(err){}if(!list){mmU();fitH()}}
-vT.addEventListener('click',()=>setView(false));vL.addEventListener('click',()=>setView(true));
+function setView(v){listEl.hidden=v!=='lista';tw.hidden=v!=='arvore';document.getElementById('foco').hidden=v!=='foco';document.getElementById('p-arvore').dataset.view=v;
+ vF.setAttribute('aria-pressed',v==='foco');vT.setAttribute('aria-pressed',v==='arvore');vL.setAttribute('aria-pressed',v==='lista');try{localStorage.setItem('arvore-vista3',v)}catch(err){}if(v==='arvore'){mmU();fitH();if(byId[selId])center(selId)}}
+vF.addEventListener('click',()=>setView('foco'));vT.addEventListener('click',()=>setView('arvore'));vL.addEventListener('click',()=>setView('lista'));
 
 // --- birthdays
 function bdays(){const t=new Date(),T=new Date(t.getFullYear(),t.getMonth(),t.getDate());
@@ -701,7 +704,7 @@ addEventListener('beforeprint',()=>{if(document.body.classList.contains('prx'))r
 matchMedia('print').addEventListener('change',e=>{if(!e.matches||!prtPg||document.body.classList.contains('prx'))return;const f=document.documentElement.clientWidth/prtPg.w;if(f>0)prtK(Math.min(prtPg.w/stageW,prtPg.h/stageH,3)*f)});
 addEventListener('afterprint',()=>{if(psc!==null)zoom(psc);psc=null;prtPg=null;rsUpd(false)});
 // Imprimir a árvore toda numa folha A0, a cores: o esquema escolhido só vale para a impressão e depois volta ao que estava.
-document.getElementById('prt').addEventListener('click',()=>{tab(tabs[0]);setView(false);
+document.getElementById('prt').addEventListener('click',()=>{tab(tabs[0]);setView('arvore');
  const cor=document.getElementById('prtCor').value,c=document.getElementById('clT'),was=c.checked,st=document.createElement('style');
  // A0 = 1189 × 841 mm, com 12 mm de margem; 96 px por polegada. Fica ao baixo ou ao alto, conforme a árvore fique maior.
  const mm=96/25.4,L={w:1165*mm,h:817*mm-160},P={w:817*mm,h:1165*mm-160},fit=g=>Math.min(g.w/stageW,g.h/stageH),land=fit(L)>=fit(P);
@@ -719,16 +722,19 @@ document.getElementById('dlgx').addEventListener('click',()=>dlg.close());
 if(WHO)document.getElementById('acct').innerHTML=esc(WHO)+' · <a href="/cdn-cgi/access/logout">Sair</a>';
 if(SHARE){document.querySelector('header h1').textContent=SHARE.label;document.title=SHARE.label;document.getElementById('shares').remove();document.querySelector('header .in>p').textContent='Uma parte da árvore da família, partilhada por link. Escolhe quem és, carrega numa pessoa ou procura-a pelo nome para ver os detalhes.'+(SHARE.exp?' '+expTxt(SHARE.exp).replace('Expira','O link expira')+'.':'');
  egoSel.innerHTML=people.filter(p=>p.n).sort((a,b)=>a.r-b.r||a.x-b.x).map(p=>'<option value="'+p.id+'">'+esc(p.sh)+'</option>').join('')}
+let ver=VER;
+const post=(path,b)=>api(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
 function api(path,opt){return fetch(path,Object.assign({credentials:'same-origin'},opt)).then(async r=>{if(!r.ok)throw new Error((await r.text())||r.status);return r.json()})}
 const FLD=[['n','Nome completo','text',120],['sh','Nome curto (aparece na caixa)','text',40],['b','Data de nascimento','date'],['bd','Aniversário, se não souber o ano (ex.: 12 de dezembro)','text',30],['pl','Local de nascimento','text',80],['pf','Profissão','text',80],['d','Data de falecimento','date'],['note','Notas','area',800]].filter(x=>x[0]!=='pf'||PERM.profissoes);
+const GFLD=['g','Género','g'];
 function editForm(id){const p=byId[id];
- openDlg('Editar '+(p.n||p.ph),'<form id="edf" class="edf"><p class="hint">As alterações ficam guardadas para toda a família. Deixa vazio para apagar um dado.</p>'+FLD.map(([k,l,t,mx])=>'<label>'+l+(t==='area'?'<textarea name="'+k+'" maxlength="'+mx+'" rows="4">'+esc(p[k]||'')+'</textarea>':'<input name="'+k+'" type="'+t+'"'+(mx?' maxlength="'+mx+'"':'')+' value="'+esc(p[k]||'')+'">')+'</label>').join('')+
+ openDlg('Editar '+(p.n||p.ph),'<form id="edf" class="edf"><p class="hint">As alterações ficam guardadas para toda a família. Deixa vazio para apagar um dado.</p>'+[...FLD,GFLD].map(f=>lfield(f,p[f[0]])).join('')+
   '<fieldset><legend>Fotografia</legend>'+(p.foto?'<img class="bigph" src="'+fotoURL(p)+'" alt="Fotografia atual"><label class="chk"><input type="checkbox" name="rmf"> Apagar a fotografia</label>':'')+'<label>Nova fotografia<input type="file" name="f" accept="image/*"></label></fieldset>'+
   '<p class="err" id="ede" role="alert"></p><div class="row"><button type="submit" class="mk">Guardar</button><button type="button" class="mk2" id="edc">Cancelar</button></div></form>');
  document.getElementById('edc').onclick=()=>dlg.close();
  document.getElementById('edf').onsubmit=async e=>{e.preventDefault();const f=e.target,bt=f.querySelector('[type=submit]'),er=document.getElementById('ede');bt.disabled=true;bt.textContent='A guardar…';er.textContent='';
-  try{const ch={};FLD.forEach(([k])=>{const v=f.elements[k].value.trim();if(v!==(p[k]||''))ch[k]=v});
-   if(Object.keys(ch).length)await api('/api/edit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,f:ch})});
+  try{const ch={};[...FLD,GFLD].forEach(([k])=>{const v=f.elements[k].value.trim();if(v!==(p[k]||''))ch[k]=v});
+   if(Object.keys(ch).length){ver=(await post('/api/edit',{v:ver,id,f:ch})).v;Object.assign(p,ch)}
    if(f.elements.rmf&&f.elements.rmf.checked)await api('/api/foto/'+id,{method:'DELETE'});
    const file=f.elements.f.files[0];if(file){const blob=await shrink(file);await api('/api/foto/'+id,{method:'POST',headers:{'content-type':'image/jpeg'},body:blob})}
    try{sessionStorage.setItem('arvore-sel',id)}catch(err){}location.reload()}catch(err){er.textContent='Não foi possível guardar: '+err.message;bt.disabled=false;bt.textContent='Guardar'}}}
@@ -816,52 +822,28 @@ info.addEventListener('click',e=>{const a=e.target.closest('[data-ed]'),b=e.targ
 const LOCAL=!API&&!SHARE;
 const lcp=()=>JSON.parse(JSON.stringify(BASE));
 function lsave(d,sel){try{localStorage.setItem('arvore-dados',JSON.stringify(d));if(sel)sessionStorage.setItem('arvore-sel',sel)}catch(err){alert('Não foi possível guardar neste browser.');return}location.reload()}
-const lshort=n=>{const w=n.trim().split(/\s+/);return(w.length>2?w[0]+' '+w[w.length-1]:n.trim()).slice(0,40)};
-const lnid=d=>{const u=new Set(d.people.map(p=>p.id));let i=1;while(u.has('n'+i))i++;return'n'+i};
-const lfree=(d,r,x0)=>{const row=d.people.filter(p=>p.r===r).map(p=>p.x),ok=x=>row.every(y=>Math.abs(y-x)>=.99);for(let k=0;k<400;k++)for(const x of[x0+k,x0-k])if(ok(x))return x;return Math.max(...row)+1};
-const lget=(d,id)=>d.people.find(p=>p.id===id);
-const lnew=(d,r,x,s,v)=>{if(!v.n)throw new Error('Escreve o nome.');if(v.b&&v.d&&v.b>v.d)throw new Error('A data de nascimento é depois da de falecimento.');const p={id:lnid(d),r,x,s,rel:'Pessoa',n:v.n,sh:lshort(v.n)};if(v.g)p.g=v.g;if(v.b)p.b=v.b;d.people.push(p);return p};
-const LOPS={
- child(d,id,v){const P=lget(d,id);let c=d.couples.find(c=>c[0]===id||c[1]===id);if(!c){c=[id,null,[]];d.couples.push(c)}
-  const o=lget(d,c[0]===id?c[1]:c[0]),k=lnew(d,P.r+1,lfree(d,P.r+1,o?(o.x+P.x)/2:P.x),P.s,v);c[2].push(k.id);return k.id},
- partner(d,id,v){const P=lget(d,id),k=lnew(d,P.r,lfree(d,P.r,P.x+1),P.s,v);
-  const c=d.couples.find(c=>c[0]===id&&!c[1]);if(c)c[1]=k.id;else d.couples.push([id,k.id,[]]);return k.id},
- parent(d,id,v){const P=lget(d,id),c=d.couples.find(c=>c[2].includes(id));
-  if(!c){const k=lnew(d,P.r-1,lfree(d,P.r-1,P.x),P.s,v);d.couples.push([k.id,null,[id]]);return k.id}
-  if(c[1])throw new Error('Esta pessoa já tem os dois pais na árvore.');
-  const o=lget(d,c[0]),k=lnew(d,P.r-1,lfree(d,P.r-1,o.x+1),P.s,v);c[1]=k.id;return k.id},
- edit(d,id,v){const P=lget(d,id);if(!v.n&&P.n)throw new Error('O nome não pode ficar vazio.');
-  for(const k of['n','sh','b','bd','pl','d','note','g'])if(k in v){if(v[k])P[k]=v[k];else if(k!=='n')delete P[k]}
-  if(v.n&&!v.sh)P.sh=lshort(v.n);
-  if(P.b&&P.d&&P.b>P.d)throw new Error('A data de nascimento é depois da de falecimento.');return id},
- remove(d,id){if(CASAL.includes(id))throw new Error('A pessoa central não se remove; edita os dados dela.');
-  if(d.couples.some(c=>(c[0]===id||c[1]===id)&&c[2].length&&!(c[0]===id?c[1]:c[0])))throw new Error('Remove primeiro os filhos desta pessoa.');
-  d.people=d.people.filter(p=>p.id!==id);
-  d.couples.forEach(c=>{c[2]=c[2].filter(x=>x!==id);if(c[0]===id){c[0]=c[1];c[1]=null}else if(c[1]===id)c[1]=null});
-  d.couples=d.couples.filter(c=>c[0]);d.sibl=(d.sibl||[]).filter(s=>!s.includes(id));
-  d.casn=d.casn||{};for(const m of[d.cas,d.casn])for(const k of Object.keys(m))if(k.split('|').includes(id))delete m[k];
-  d.jump=(d.jump||[]).filter(j=>j[0]!==id);d.config.egos=(d.config.egos||[]).filter(e=>(e.key||e.id)!==id);
-  const link=new RegExp('\\[\\['+id+'\\|([^\\]]*)\\]\\]','g');
-  d.people.forEach(p=>{for(const k in p)if(typeof p[k]==='string')p[k]=p[k].replace(link,'$1')});
-  for(const k in d.casn)d.casn[k]=d.casn[k].replace(link,'$1')}};
 const lfield=([k,l,t,mx],v)=>'<label>'+l+(t==='area'?'<textarea name="'+k+'" maxlength="'+mx+'" rows="4">'+esc(v||'')+'</textarea>':t==='g'?'<select name="'+k+'"><option value="">—</option><option value="m"'+(v==='m'?' selected':'')+'>Masculino</option><option value="f"'+(v==='f'?' selected':'')+'>Feminino</option></select>':'<input name="'+k+'" type="'+t+'"'+(mx?' maxlength="'+mx+'"':'')+' value="'+esc(v||'')+'">')+'</label>';
 function lask(title,fields,vals,run){
  openDlg(title,'<form id="lf" class="edf">'+fields.map(f=>lfield(f,vals[f[0]])).join('')+'<p class="err" id="lfe" role="alert"></p><div class="row"><button type="submit" class="mk">Guardar</button><button type="button" class="mk2" id="lfc">Cancelar</button></div></form>');
  document.getElementById('lfc').onclick=()=>dlg.close();
- document.getElementById('lf').onsubmit=e=>{e.preventDefault();const f=e.target,v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());
-  try{const d=lcp(),sel=run(d,v);lsave(d,sel)}catch(err){document.getElementById('lfe').textContent=err.message}}}
+ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const f=e.target,v={};fields.forEach(([k])=>v[k]=f.elements[k].value.trim());
+  try{await run(v)}catch(err){document.getElementById('lfe').textContent=err.message}}}
 async function lcheck(c){const r=await fetch(EL.u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:c,kind:'edit'})});
  if(r.status===429)throw new Error('Demasiadas tentativas. Espera um minuto.');
  if(!r.ok&&r.status!==401)throw new Error('Não foi possível verificar o código.');
  return r.ok}
-function localActs(id){if(!LOCAL||lockedNow())return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
- return B('edit','Editar')+B('child','Adicionar filho/a')+B('partner','Adicionar parceiro/a')+B('parent','Adicionar pai/mãe')+B('del','Remover')}
-if(LOCAL){
+const ONLINE=API&&!SHARE&&!!PERM.editar;
+function localActs(id){if(!ONLINE&&(!LOCAL||lockedNow()))return'';const B=(a,t)=>'<button type="button" class="mk2" data-le="'+a+'" data-id="'+id+'">'+t+'</button>';
+ return (ONLINE?'':B('edit','Editar'))+B('child','Adicionar filho/a')+B('partner','Adicionar parceiro/a')+B('parent','Adicionar pai/mãe')+B('del','Remover')}
+if(LOCAL||ONLINE){
  const NEW=[['n','Nome completo','text',120],['g','Género','g'],['b','Data de nascimento (opcional)','date']];
- info.addEventListener('click',e=>{const b=e.target.closest('[data-le]');if(!b)return;const id=b.dataset.id,a=b.dataset.le,p=byId[id],nm=p.n||p.ph||'esta pessoa';
-  if(a==='del'){if(!confirm('Remover '+nm+' da árvore? (Só neste browser.)'))return;const d=lcp();try{LOPS.remove(d,id)}catch(err){alert(err.message);return}lsave(d);return}
-  if(a==='edit')lask('Editar '+nm,[...FLD,['g','Género','g']],p,(d,v)=>LOPS.edit(d,id,v));
-  else lask({child:'Adicionar filho/a de ',partner:'Adicionar parceiro/a de ',parent:'Adicionar pai/mãe de '}[a]+nm,NEW,{},(d,v)=>LOPS[a](d,id,v))});
+ // Modo aberto: muda a cópia deste browser. Modo fechado: pede ao servidor, que aplica a mesma operação.
+ const commit=async(op,id,v)=>{if(LOCAL){const d=lcp(),sel=LOPS[op](d,id,v);lsave(d,sel);return}
+  const r=await post('/api/tree',{v:ver,op,id,f:v});try{if(r.sel)sessionStorage.setItem('arvore-sel',r.sel)}catch(err){}location.reload()};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-le]');if(!b)return;const id=b.dataset.id,a=b.dataset.le,p=byId[id],nm=p.n||p.ph||'esta pessoa';
+  if(a==='del'){if(confirm('Remover '+nm+' da árvore?'+(LOCAL?' (Só neste browser.)':' Deixa de aparecer para toda a família.')))commit('remove',id).catch(err=>alert(err.message));return}
+  if(a==='edit')lask('Editar '+nm,[...FLD,GFLD],p,v=>commit('edit',id,v));
+  else lask({child:'Adicionar filho/a de ',partner:'Adicionar parceiro/a de ',parent:'Adicionar pai/mãe de '}[a]+nm,NEW,{},v=>commit(a,id,v))});
  const lk=document.getElementById('elk');
  if(lk&&EL){lk.hidden=false;lk.textContent=lockedNow()?'Desbloquear edição':'Bloquear edição';
   lk.onclick=()=>{if(!lockedNow()){try{sessionStorage.removeItem('arvore-edit')}catch(err){}location.reload();return}
@@ -877,6 +859,15 @@ if(LOCAL){
     if(!d||!d.config||![d.people,d.couples].every(Array.isArray)||!d.cas||typeof d.cas!=='object'||!d.people.every(p=>p&&/^[a-z0-9_]{1,16}$/.test(p.id)&&typeof p.r==='number'&&typeof p.x==='number'))throw new Error('não é uma árvore exportada daqui');
     d.sibl=d.sibl||[];d.jump=d.jump||[];d.casn=d.casn||{};
     if(confirm('Substituir a árvore deste browser pelos dados do ficheiro?'))lsave(d)}catch(err){alert('Ficheiro inválido: '+err.message)}};f.click()}}}
+// Dados da árvore (só o administrador, modo fechado): exportar, importar, limpar e carregar o exemplo.
+if(API&&!SHARE&&PERM.admin){const st=document.getElementById('adt');
+ const run=async(body,q)=>{if(!confirm(q))return;st.textContent='A guardar…';try{await post('/api/tree',Object.assign({v:ver},body));location.reload()}catch(err){st.textContent='Não foi possível: '+err.message}};
+ const on=(i,f)=>document.getElementById(i)?.addEventListener('click',f);
+ on('adBlank',()=>run({op:'blank'},'Limpar a árvore e começar em branco, para toda a família? A versão atual fica no histórico.'));
+ on('adExample',()=>run({op:'example'},'Trocar a árvore pela família de exemplo, para toda a família? A versão atual fica no histórico.'));
+ on('adExport',async()=>{try{const r=await api('/api/tree'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.tree,null,2)],{type:'application/json'}));a.download=(CONF.ficheiro||'arvore')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(err){st.textContent='Não foi possível: '+err.message}});
+ on('adImport',()=>{const f=document.createElement('input');f.type='file';f.accept='application/json,.json';
+  f.onchange=async()=>{let tree;try{tree=JSON.parse(await f.files[0].text())}catch(err){st.textContent='Ficheiro inválido.';return}run({op:'import',tree},'Substituir a árvore de toda a família pelos dados do ficheiro? A versão atual fica no histórico.')};f.click()})}
 function expTxt(x){if(!x)return 'Sem validade';const d=new Date(x),z=n=>String(n).padStart(2,'0');return 'Expira a '+z(d.getDate())+'/'+z(d.getMonth()+1)+' às '+z(d.getHours())+':'+z(d.getMinutes())}
 async function loadShares(){const el=document.getElementById('shl');if(!el||!API||SHARE||!PERM.partilhar)return;try{const l=await api('/api/share');
  el.innerHTML=l.length?'<ul>'+l.map(s=>'<li><b>'+esc(s.label)+'</b> <small>'+s.n+' pessoas · criado por '+esc(s.by||'?')+' em '+fmt(s.at.slice(0,10))+' · '+expTxt(s.exp)+'</small><span><input readonly value="'+location.origin+'/p/'+s.t+'" aria-label="Link de '+esc(s.label)+'">'+(s.by===WHO||PERM.admin?'<button type="button" class="mk2" data-rv="'+s.t+'">Revogar</button>':'')+'</span></li>').join('')+'</ul>':'<p>Ainda não há links partilhados. Para criar um, carrega numa pessoa na árvore e escolhe "Partilhar este ramo".</p>'}catch(err){el.textContent='Não foi possível carregar os links.'}}
@@ -899,6 +890,7 @@ document.getElementById('adm')?.addEventListener('click',e=>{const b=e.target.cl
 async function loadAdm(){const el=document.getElementById('adm');if(!el||!PERM.admin)return;loadAdmShares();try{const l=await api('/api/admin');
  el.innerHTML='<table><thead><tr><th>Email</th><th>Pessoa</th>'+ADMP.map(x=>'<th class="c">'+x[1]+'</th>').join('')+'<th>Ramos fechados</th></tr></thead><tbody>'+l.map(u=>'<tr><td>'+esc(u.email)+(u.admin?' <small>· administrador</small>':'')+'</td><td>'+(u.id&&byId[u.id]?whoB(byId[u.id]):'<small>sem pessoa</small>')+'</td>'+ADMP.map(([k,t])=>'<td class="c"><input type="checkbox" aria-label="'+t+': '+esc(u.email)+'" data-u="'+esc(u.email)+'" data-k="'+k+'"'+(u.p[k]?' checked':'')+(u.admin?' disabled':'')+'></td>').join('')+'<td><button type="button" class="mk2" data-fe="'+esc(u.email)+'" data-v="'+esc((u.p.fechar||[]).join(','))+'">'+feLbl(u.p.fechar)+'</button></td></tr>').join('')+'</tbody></table>'}catch(err){el.textContent='Não foi possível carregar: '+err.message}}
 document.getElementById('adm')?.addEventListener('change',async e=>{const c=e.target.closest('input[data-k]');if(!c)return;c.disabled=true;try{await api('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:c.dataset.u,perm:c.dataset.k,on:c.checked})})}catch(err){c.checked=!c.checked;alert('Não foi possível guardar: '+err.message)}c.disabled=false});
+/*@FOCO*/
 [...egoSel.options].forEach(o=>{if(!egoId(o.value))o.remove()});
 
 // Ao entrar, a árvore abre centrada em quem entrou (ME). Só sem pessoa associada ao email vale a última escolha guardada.
@@ -909,11 +901,11 @@ applyCol();
 setEgo(k0);
 document.querySelectorAll('#stage .p').forEach(b=>b.classList.add('mv'));
 const focus0=()=>{if(!SHARE&&!egoId(ME)&&CASAL.includes(KEY[ego]||ego))wrap.scrollTo({left:(PADX+mapX(3.5)*W)*sc-wrap.clientWidth/2+CW*sc/2,top:(top(byId[ego])+CH/2)*sc-wrap.clientHeight/2});else center(ego)};focus0();
-{let v=null;try{v=localStorage.getItem('arvore-vista2')}catch(err){}setView(v==='lista')}
+{let v=null;try{v=localStorage.getItem('arvore-vista3')}catch(err){}setView(v==='lista'||v==='arvore'?v:'foco')}
 try{if(localStorage.getItem('arvore-ver'))setVer(true)}catch(err){}
 let sl=null;try{sl=sessionStorage.getItem('arvore-sel');sessionStorage.removeItem('arvore-sel')}catch(err){}if(sl&&byId[sl]){show(sl);center(sl)}else applyHash(true,H0);
 fitH();
 // fitH muda a altura da caixa: volta a centrar no que ficou escolhido.
 if(sl&&byId[sl])center(sl);else if(H0.s&&byId[selId])center(selId);else focus0();
-mmU();rsUpd();
+mmU();rsUpd();window.onShow();
 }

@@ -23,6 +23,12 @@ Rui). Todas as pessoas, datas e notas do exemplo são inventadas.
 - **Fichas** com datas, lugares, batismo e padrinhos, ofícios, alcunhas, casamentos,
   irmãos, notas, fontes (com links para os registos) e "onde procurar a seguir".
 - **Pesquisa** por nome, ramos que se fecham e abrem, link para cada vista.
+- Vista **Foco**: uma pessoa ao centro, com pais, par, filhos e irmãos, e
+  botões para acrescentar familiares. A árvore inteira e a lista continuam lá.
+- **Barra de pessoas** com o que falta saber em cada uma.
+- Painel **Pesquisa**: abre o FamilySearch, o Digitarq, jornais, necrologias e
+  outras fontes já com o nome preenchido, e guarda um registo do que se viu (no
+  modo aberto, só no browser; no modo fechado, no servidor, para quem pode editar).
 - **Linha do tempo**, **Aniversários**, **Apelidos por ramo**, **Curiosidades**
   (nomes herdados dos avós, ofícios de antigamente, a vida mais longa…) e
   **Mapas** com os lugares de nascimento.
@@ -156,32 +162,36 @@ Isto protege o site, não o repositório: se ele for público, o
 ### Modo fechado: Cloudflare Workers com autenticação
 
 A árvore fica num domínio teu, protegido pelo **Cloudflare Access** (só entram os
-emails que autorizares). Tem edição no site, fotografias, links partilhados com
-validade e permissões por pessoa. Usa um **repositório privado**: o
-`src/data/privado.json` vai ter emails e moradas.
+emails que autorizares). Tem edição no site (dados, adicionar e remover pessoas),
+fotografias, links partilhados com validade e permissões por pessoa. A árvore
+verdadeira fica no D1 da Cloudflare: o repositório só tem a de exemplo.
 
 1. **Conta e domínio**: uma conta Cloudflare (o plano grátis chega) com um domínio
    teu.
-2. **KV** para guardar edições, fotos e links:
+2. **Base de dados e KV** (a árvore no D1; fotografias, permissões e links no KV):
 
    ```sh
    npx wrangler login
+   npx wrangler d1 create familytree
    npx wrangler kv namespace create DATA
    ```
 
-   Põe o `id` que aparece em `wrangler.toml` (`[[kv_namespaces]]`). Muda também o
-   `name` do Worker, se quiseres.
+   Põe os dois `id` em `wrangler.toml` e cria a tabela:
+   `npx wrangler d1 migrations apply DB --remote`.
 3. **Cloudflare Access** (*Zero Trust → Access → Applications → Add → Self-hosted*):
    - Domínio: o da árvore (por exemplo `arvore.o-teu-dominio.pt`).
-   - Política "Família": *Allow*, com os emails autorizados.
+   - Política "Família": *Allow*, com os emails autorizados (entram com um código
+     enviado por email).
    - Uma segunda aplicação para `arvore.o-teu-dominio.pt/p/*` com a política
      *Bypass* (são os links partilhados, que funcionam sem login).
    - Copia o *Application Audience (AUD) Tag* e o nome da equipa
      (`https://<equipa>.cloudflareaccess.com`).
-4. **`src/worker/config.ts`**: muda `HOST`, `ACCESS_TEAM` e `ACCESS_AUD`.
-5. **`src/data/privado.json`**: o email do administrador (`admin`), quem tem acesso
-   (`comAcesso`, os mesmos da política do Access), a pessoa da árvore de cada email
-   (`pessoas`, para abrir centrado nela), e opcionalmente `moradas` e `profissoes`.
+4. **`wrangler.toml`**, em `[vars]`: `ORIGIN` (o endereço do site), `ACCESS_TEAM`
+   e `ACCESS_AUD`.
+5. **Administrador**: `npx wrangler secret put ADMIN_EMAIL`. Com este segredo, o
+   `src/data/privado.json` é ignorado e não precisas de pôr emails no repositório.
+   (Sem ele, vale o `privado.json`, com `admin`, `comAcesso`, `pessoas`, `moradas`
+   e `profissoes`; nesse caso usa um repositório privado.)
 6. **Domínio do Worker**: em *Workers & Pages → o teu Worker → Settings → Domains &
    Routes*, acrescenta o domínio (ou uma rota `arvore.o-teu-dominio.pt/*`).
 7. **Publicar**:
@@ -194,13 +204,19 @@ validade e permissões por pessoa. Usa um **repositório privado**: o
 
    "No targets deployed" é normal quando o domínio está configurado no painel.
 
+Quem entra pela primeira vez **só pode ver**. O administrador dá a cada pessoa a
+permissão de editar ou de criar links em *Configurações → Acessos*, e em
+*Configurações → Dados da árvore* exporta, importa, limpa ou repõe o exemplo.
+Cada alteração guarda a versão anterior (ficam as últimas 200) e uma alteração
+feita sobre uma versão antiga é recusada.
+
 Para publicar automaticamente a cada push, cria a variável `MODO` = `fechado` e os
 segredos `CLOUDFLARE_API_TOKEN` (permissão "Edit Cloudflare Workers") e
 `CLOUDFLARE_ACCOUNT_ID`: o workflow [`deploy.yml`](.github/workflows/deploy.yml)
 corre os testes e faz `wrangler deploy`.
 
-Para dar acesso a um email novo: acrescenta-o à política do Access **e** a
-`comAcesso` em `privado.json` (e a `pessoas`). No site, o administrador tem o
+Para dar acesso a um email novo: acrescenta-o à política do Access (sem
+`ADMIN_EMAIL`, também a `comAcesso` e `pessoas` em `privado.json`). No site, o administrador tem o
 separador **Acessos**, onde dá ou tira permissões e vê os links partilhados.
 
 ## Estrutura
@@ -270,9 +286,12 @@ Para ver a página sem Worker, corre `npm run build` e abre `dist/preview.html`
 no browser: funciona em modo só de leitura, sem login, edição, partilha nem
 moradas.
 
-### Dados guardados no KV (`DATA`)
+### Dados guardados na Cloudflare
 
-`edits` (alterações feitas no site), `foto:<id>`, `share:<token>`, `acl`
+A árvore e as versões anteriores ficam no D1 (tabela `tree`, ver `migrations/`).
+No KV (`DATA`):
+
+`edits` (profissões e fotografias), `foto:<id>`, `share:<token>`, `acl`
 (permissões por email, incluindo `fechar` = ramos que começam fechados) e `log`.
 
 ## Desenvolver

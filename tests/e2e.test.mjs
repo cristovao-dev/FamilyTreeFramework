@@ -10,19 +10,22 @@ let browser, ctx, server;
 before(async () => {
   browser = await chromium.launch();
   ctx = await setup();
+  // Quem entra de novo só pode ver: o USER já recebeu permissões.
+  ctx.DATA.setJson('acl', { [USER]: { editar: true, partilhar: true } });
   server = await serve(ctx);
 });
 after(async () => { await server?.close(); await browser?.close(); });
 
 /** Abre a página como `user`; p.errs junta os erros de JavaScript. */
-async function open(user, url = '/', viewport = { width: 1300, height: 950 }) {
+async function open(user, url = '/', viewport = { width: 1600, height: 950 }, view = 'arvore') {
   server.user = user;
   const p = await browser.newPage({ viewport });
   p.errs = [];
   p.on('pageerror', e => p.errs.push(e.message));
   p.on('dialog', d => d.accept());
+  await p.addInitScript(v => { if (!sessionStorage.getItem('t-view')) { sessionStorage.setItem('t-view', '1'); localStorage.setItem('arvore-vista3', v); } }, view);
   await p.goto(url.startsWith('/') ? server.url + url : url);
-  await p.waitForSelector('#stage .p');
+  await p.waitForSelector('#stage .p', { state: 'attached' });
   return p;
 }
 const done = async p => { assert.deepEqual(p.errs, [], 'erros de JavaScript'); await p.close(); };
@@ -252,7 +255,7 @@ describe('com login', () => {
     await p.keyboard.press('Escape');
     await p.getByRole('tab', { name: 'Configurações' }).click();
     await p.waitForSelector('#adm tbody tr');
-    assert.equal(await p.locator('#adm tbody tr').count(), FIXTURE.comAcesso.length);
+    assert.equal(await p.locator('#adm tbody tr').count(), new Set([...FIXTURE.comAcesso, ...Object.keys(ctx.DATA.json('acl'))]).size);
     // Título do site: muda já na página e fica guardado; vazio volta ao de origem
     const orig = await p.locator('header h1').innerText();
     await p.fill('#cfgTi', 'Família de Teste');
@@ -288,9 +291,36 @@ describe('com login', () => {
     await p.fill('#edf [name=pl]', 'Estremoz');
     await p.click('#edf button[type=submit]');
     await p.waitForTimeout(300);
-    assert.equal(ctx.DATA.json('edits').nuno.pl, 'Estremoz');
+    assert.equal(ctx.DB.tree().people.find(x => x.id === 'nuno').pl, 'Estremoz');
     await p.reload();
     assert.equal(field(await card(p, 'nuno'), 'Local'), 'Estremoz');
+    await done(p);
+  });
+
+  test('adicionar e remover uma pessoa pela página, para toda a família', async () => {
+    const p = await open(USER), n = await p.locator('#stage .p').count();
+    await card(p, 'nuno');
+    await p.click('#info [data-le=child]');
+    await p.fill('#lf [name=n]', 'Filho Pela Página');
+    await p.selectOption('#lf [name=g]', 'm');
+    await p.click('#lf button[type=submit]');
+    await p.waitForFunction(x => document.querySelectorAll('#stage .p').length === x, n + 1);
+    const kid = ctx.DB.tree().people.find(x => x.n === 'Filho Pela Página').id;
+    await card(p, kid);
+    await p.click('#info [data-le=del]');
+    await p.waitForFunction(x => document.querySelectorAll('#stage .p').length === x, n);
+    await done(p);
+  });
+
+  test('o administrador limpa a árvore e repõe o exemplo', async () => {
+    const p = await open(ADMIN), n = await p.locator('#stage .p').count();
+    await p.click('#t-adm');
+    await p.click('#adBlank');
+    await p.waitForFunction(() => document.querySelectorAll('#stage .p').length === 2);
+    await p.click('#t-adm');
+    await p.click('#adExample');
+    await p.waitForFunction(() => document.querySelectorAll('#stage .p').length > 2);
+    assert.ok(await p.locator('#stage .p').count() >= n - 1);
     await done(p);
   });
 
@@ -334,5 +364,82 @@ describe('com login', () => {
     await q.waitForSelector('#stage .p');
     assert.equal(await q.locator('#stage .p.col').count(), 0, 'o que a pessoa abriu fica aberto na sessão');
     await done(q);
+  });
+});
+
+describe('desenho novo: Foco, barra de pessoas e pesquisa', () => {
+  const local = (viewport = { width: 1500, height: 950 }) => open(null, pathToFileURL(path.join(ROOT, 'dist/preview.html')).href, viewport, 'foco');
+  const me = p => p.locator('#foco .fc-me');
+
+  test('abre em Foco e um toque num familiar passa-o para o centro', async () => {
+    const p = await local();
+    assert.ok(await p.locator('#foco').isVisible());
+    assert.ok(!(await p.locator('#stage').isVisible()));
+    await p.click('#ppl [data-pp=car]');
+    assert.equal(await me(p).getAttribute('data-foc'), 'car');
+    await p.click('#foco .fup [data-foc=man]');
+    assert.equal(await me(p).getAttribute('data-foc'), 'man');
+    assert.match(await p.locator('#info h2').innerText(), /Manuel/);
+    await done(p);
+  });
+
+  test('adicionar um filho pela vista Foco', async () => {
+    const p = await local();
+    await p.click('#ppl [data-pp=nuno]');
+    await p.click('#foco .fdown [data-le=child]');
+    await p.fill('#lf [name=n]', 'Criança Nova');
+    await p.click('#lf button[type=submit]');
+    await p.waitForFunction(() => document.querySelector('#foco .fc-me')?.textContent.includes('Criança Nova'));
+    await done(p);
+  });
+
+  test('barra de pessoas: filtra por nome, sem acentos', async () => {
+    const p = await local();
+    await p.fill('#ppq', 'silvia');
+    assert.equal(await p.locator('#ppl li').count(), 1);
+    await done(p);
+  });
+
+  test('pesquisa: ligações preenchidas e anotações que ficam no browser', async () => {
+    const p = await local();
+    await p.click('#ppl [data-pp=man]');
+    await p.click('#sPsq');
+    const href = await p.locator('#psq .src').first().getAttribute('href');
+    assert.match(href, /familysearch\.org\/search\/record\/results\?q\.givenName=Manuel/);
+    assert.match(href, /birthLikeDate\.from=1926/);
+    await p.fill('#plf [name=src]', 'Digitarq');
+    await p.fill('#plf [name=txt]', '<img src=x onerror=alert(1)>');
+    await p.click('#plf button[type=submit]');
+    await p.waitForSelector('.plog li');
+    assert.equal(await p.locator('.plog img').count(), 0);
+    await p.reload();
+    await p.waitForSelector('#ppl li');
+    await p.click('#ppl [data-pp=man]');
+    await p.waitForSelector('.plog li');
+    await p.click('.plog [data-del]');
+    await p.waitForFunction(() => !document.querySelector('.plog li'));
+    await done(p);
+  });
+
+  test('modo fechado: a anotação fica no servidor', async () => {
+    const p = await open(USER, '/', { width: 1500, height: 950 }, 'foco');
+    await p.click('#ppl [data-pp=man]');
+    await p.click('#sPsq');
+    await p.fill('#plf [name=src]', 'FamilySearch');
+    await p.click('#plf button[type=submit]');
+    await p.waitForSelector('.plog li');
+    assert.equal(ctx.DATA.json('pesq:man')[0].src, 'FamilySearch');
+    await done(p);
+  });
+
+  test('no telemóvel: lista de pessoas em ecrã cheio e nada transborda de lado', async () => {
+    const p = await local({ width: 390, height: 844 });
+    assert.ok(!(await p.locator('#pp').isVisible()));
+    await p.click('#ppopen');
+    await p.click('#ppl [data-pp=car]');
+    assert.ok(!(await p.locator('#pp').isVisible()));
+    assert.equal(await me(p).getAttribute('data-foc'), 'car');
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await done(p);
   });
 });

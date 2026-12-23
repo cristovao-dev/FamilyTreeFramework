@@ -17,6 +17,19 @@ type = "Text"
 globs = ["**/*.html"]
 fallthrough = true
 
+# Endereço do site e aplicação do Cloudflare Access (não são segredos).
+# O email do administrador é um segredo: npx wrangler secret put ADMIN_EMAIL
+[vars]
+ORIGIN = "https://family-tree.cristovao-dev.com"
+ACCESS_TEAM = "https://a-tua-equipa.cloudflareaccess.com"
+ACCESS_AUD = "aud-da-aplicacao-access"
+
+# Versões da árvore: npx wrangler d1 create familytree; npx wrangler d1 migrations apply DB --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "familytree"
+database_id = "217d7c25-3197-4f3c-89b6-c77847ce1384"
+
 [[kv_namespaces]]
 binding = "DATA"
-id = "00000000000000000000000000000000" # muda para o id do teu KV: npx wrangler kv namespace create DATA
+id = "2a1ade3daef843d2a7cbffdd21f7a73d" # muda para o id do teu KV: npx wrangler kv namespace create DATA

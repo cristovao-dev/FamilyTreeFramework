@@ -26,6 +26,11 @@ let page = read('src/page/index.html');
 page = inline(page, '<link rel="stylesheet" href="./style.css">', 'style', 'src/page/style.css');
 page = inline(page, '<script src="./app.js"></script>', 'script', 'src/page/app.js');
 
+// As operações sobre a árvore são as mesmas do Worker: entram na página sem os `export`.
+const OPS_TAG = '/*@OPS*/';
+if (page.split(OPS_TAG).length !== 2) fail(`o marcador ${OPS_TAG} tem de aparecer uma vez`);
+page = page.replace(OPS_TAG, () => read('src/shared/ops.js').replace('// @ts-nocheck', '').replace(/^export /gm, ''));
+
 for (const m of MARKERS) {
   const n = page.split(m.text).length - 1;
   if (n !== 1) fail(`o marcador ${m.text} aparece ${n} vezes (devia ser 1)`);
@@ -35,6 +40,10 @@ for (const b of ['ADM', 'PRIV']) {
   if (open < 1 || open !== close) fail(`blocos <!--${b}--> desequilibrados (${open} aberturas, ${close} fechos)`);
 }
 if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(page.replace(/https?:\/\/\S+/g, ''))) fail('a página tem um email: os emails ficam só em src/data/privado.json');
+
+const FOCO_TAG = '/*@FOCO*/';
+if (page.split(FOCO_TAG).length !== 2) fail(`o marcador ${FOCO_TAG} tem de aparecer uma vez`);
+page = page.replace(FOCO_TAG, () => read('src/page/foco.js'));
 
 const tree = JSON.parse(read('src/data/tree.json'));
 const safe = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
